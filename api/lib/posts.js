@@ -10,6 +10,8 @@ export function makeExcerpt(content) {
     .replace(/```[\s\S]*?```/g, '')          // fenced code blocks
     .replace(/`[^`]+`/g, '')                 // inline code
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')    // images
+    .replace(/<figure[\s\S]*?<\/figure>/gi, '') // raw HTML figures, caption included
+    .replace(/<[^>]+>/g, '')                 // other raw HTML tags (list inserts excerpt as innerHTML)
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links → text
     .replace(/^#{1,6}\s+/gm, '')             // headings
     .replace(/(\*\*|__)(.*?)\1/g, '$2')      // bold
