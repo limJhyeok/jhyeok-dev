@@ -3,7 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import { getAllPosts, getPost } from './lib/posts.js';
 import {
-  readTemplate, renderPostPage, renderNotFoundPage, renderSitemap, renderRobots, slugToId, idToSlug,
+  readTemplate, renderHomePage, renderPostPage, renderNotFoundPage, renderSitemap, renderRobots,
+  slugToId, idToSlug,
 } from './lib/page.js';
 
 const app = express();
@@ -71,24 +72,37 @@ app.get('/api/health', (_, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+const sendHtml = (res, html) => res.type('html').send(liveReload ? liveReload.injectClient(html) : html);
+
+// ============ Home ============
+// 목록 화면들(/#/2, /#/dev …)은 모두 이 한 문서다. 서버는 전체 글 목록을 <a href> 로 그려 보내
+// 크롤러가 홈에서 모든 글로 갈 수 있게 하고, 클라이언트가 해시에 맞춰 다시 그린다.
+app.get('/', async (req, res) => {
+  const [template, posts] = await Promise.all([readTemplate(), getAllPosts()]);
+  res.set('Cache-Control', cacheControl('public, s-maxage=60, stale-while-revalidate=300'));
+  sendHtml(res, renderHomePage(template, { posts, siteUrl: siteUrl(req) }));
+});
+
 // ============ Post Page ============
-// 글 고유 주소. 본문은 클라이언트가 그리고, 서버는 미리보기·검색용 <head> 만 글에 맞춘다.
+// 글 고유 주소. <head> 는 미리보기·검색용으로 글에 맞추고, 본문·시리즈 목차는 크롤러용 대체본을 넣는다.
 app.get('/post/:slug', async (req, res) => {
   const { slug } = req.params;
   // 파일명 그대로(.md)의 주소는 정식 주소로 보낸다
   if (slug.endsWith('.md')) return res.redirect(301, `/post/${encodeURIComponent(idToSlug(slug))}`);
 
-  const [template, post] = await Promise.all([readTemplate(), getPost(slugToId(slug))]);
+  const [template, post, posts] = await Promise.all([
+    readTemplate(), getPost(slugToId(slug)), getAllPosts(),
+  ]);
   let html;
   if (post) {
     res.set('Cache-Control', cacheControl('public, s-maxage=300, stale-while-revalidate=600'));
-    html = renderPostPage(template, { ...post, slug, siteUrl: siteUrl(req) });
+    html = renderPostPage(template, { ...post, slug, posts, siteUrl: siteUrl(req) });
   } else {
     // /api/posts/:id 와 같은 이유로 404 는 edge 에 캐시하지 않는다
     res.set('Cache-Control', 'no-store').status(404);
     html = renderNotFoundPage(template);
   }
-  res.type('html').send(liveReload ? liveReload.injectClient(html) : html);
+  sendHtml(res, html);
 });
 
 // ============ Sitemap / robots ============
@@ -105,10 +119,10 @@ app.get('/robots.txt', (req, res) => {
 // ============ Static Files (Fallback) ============
 app.use(express.static('public'));
 
-// SPA Fallback
-app.get('*', (req, res) => {
-  if (liveReload) return liveReload.sendIndex(req, res);
-  res.sendFile('public/index.html', { root: '.' });
+// SPA Fallback (npm run dev 전용 — Vercel 에서는 rewrite 되지 않은 주소가 404 다)
+app.get('*', async (req, res) => {
+  if (liveReload) res.set('Cache-Control', 'no-store');
+  sendHtml(res, await readTemplate());
 });
 
 const PORT = process.env.PORT || 3000;
