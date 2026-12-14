@@ -236,6 +236,12 @@ server-rendered URL needs a rewrite there too — it works under `npm run dev`
 `includeFiles` must cover `content/**` **and** `public/index.html` (the `/post`
 template); check a `/post/<slug>` URL on a preview deployment after touching it.
 
+Visits are counted by Vercel Web Analytics (`/_vercel/insights/script.js` in
+`index.html`, enabled in the Vercel dashboard). Vercel serves that path itself on
+deployments; under `npm run dev` Express's `*` fallback answers it with HTML, so
+a console error there is expected. Hobby keeps only the last month of data.
+Search Console counts Google search impressions/clicks only, not visits.
+
 ### Environment variables
 
 See `.env.example`. All are optional; the app runs without any of them.
