@@ -124,7 +124,8 @@ async function loadPosts() {
   if (cached) {
     posts = cached;
     renderPosts();
-  } else {
+  } else if (!('ssr' in document.getElementById('posts-list').dataset)) {
+    // 서버가 홈에 목록을 그려 보냈다면(data-ssr) 스켈레톤으로 지우지 않고 받아올 때까지 둔다
     showSkeleton();
   }
 

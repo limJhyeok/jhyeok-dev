@@ -4,10 +4,14 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{content/**,public/index.html}"
+      "includeFiles": "{content/**,views/index.html}"
     }
   },
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index.js"
+    },
     {
       "source": "/api/:path*",
       "destination": "/api/index.js"

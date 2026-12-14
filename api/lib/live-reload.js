@@ -1,10 +1,9 @@
 // 로컬 개발 전용 live reload. `npm run dev`(--live-reload)일 때만 index.js가 붙인다.
-// content/ · public/ 변경 → SSE로 브라우저에 알림 (CSS는 새로고침 없이 교체, 나머지는 reload).
+// content/ · public/ · views/ 변경 → SSE로 브라우저에 알림 (CSS는 새로고침 없이 교체, 나머지는 reload).
 // api/ 변경은 `node --watch-path=api`가 서버를 재시작하고, 끊겼던 SSE가 다시 붙으면 reload.
 import fs from 'fs';
-import path from 'path';
 
-const WATCH_DIRS = ['content', 'public'];
+const WATCH_DIRS = ['content', 'public', 'views'];
 const ENDPOINT = '/__live-reload';
 
 const CLIENT_SCRIPT = `<script>
@@ -83,15 +82,9 @@ export function attachLiveReload(app) {
     });
   }
 
-  // 서버가 내보내는 HTML(index.html, /post/<slug>)에만 클라이언트 스크립트를 주입한다 (배포 HTML은 손대지 않음).
+  // 서버가 내보내는 HTML(/, /post/<slug>)에만 클라이언트 스크립트를 주입한다 (배포 HTML은 손대지 않음).
   const injectClient = html => html.replace('</body>', `${CLIENT_SCRIPT}\n</body>`);
-  const sendIndex = (_, res) => {
-    const html = fs.readFileSync(path.join('public', 'index.html'), 'utf-8');
-    res.set('Cache-Control', 'no-store');
-    res.type('html').send(injectClient(html));
-  };
-  app.get(['/', '/index.html'], sendIndex);
 
   console.log(`[live-reload] watching ${WATCH_DIRS.join(', ')}/ (api/ → server restart)`);
-  return { sendIndex, injectClient };
+  return { injectClient };
 }

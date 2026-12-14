@@ -20,13 +20,14 @@ api/
   index.js          # Express app — all API routes, CORS
   lib/
     posts.js        # getAllPosts(), getPost(id) — reads content/posts/*.md
-    page.js         # server HTML: /post/<slug> page (head + body), sitemap, robots
+    page.js         # server HTML: / (post list) and /post/<slug> (head + body), sitemap, robots
     frontmatter.js  # parseFrontmatter(raw) → { meta, content }
     live-reload.js  # npm run dev only — SSE reload, injected into server-sent HTML
 content/
   posts/            # blog post markdown files (YYYY-MM-DD-slug.md)
+views/
+  index.html        # single HTML shell — two views + #pagination container; template for / and /post
 public/
-  index.html        # single HTML shell — two views + #pagination container (also the /post template)
   scripts/app.js    # all frontend logic (router, pagination, markdown, KaTeX)
   styles/main.css   # CSS variables + component styles
 ```
@@ -93,10 +94,23 @@ Rules to keep intact when touching `app.js`:
   `listRoute()` builds that route, so a reader who came from a series returns to
   the series and not to the category list.
 
-### Server-rendered post pages
+### Server-rendered pages
 
-`GET /post/:slug` (`api/lib/page.js`) reads `public/index.html` as a template and
-returns it with:
+Every HTML document is server-rendered from `views/index.html` (`api/lib/page.js`).
+The template lives outside `public/` on purpose: Vercel answers a static file
+before applying rewrites, so a `public/index.html` would serve `/` itself and
+the function would never see it.
+
+**`GET /`** fills `#posts-list` with **every** post (not just page 1) as
+`<a class="post-item" href="/post/…">`, marked `data-ssr`, plus a `canonical`.
+List pages 2+ are hash routes crawlers can't reach, so this is what links every
+post from the home page. The markup and sort order mirror `renderPosts()`, so the
+first five items don't change when the client re-renders; the rest disappear
+below the fold and become pagination. `loadPosts()` doesn't replace a `data-ssr`
+list with the skeleton. Change the list markup or sort in one place → change the
+other too.
+
+**`GET /post/:slug`** returns the template with:
 
 - **`<head>`**: post `<title>`, `description` (`summary`, else `makeExcerpt()`;
   `\$` unescaped to `$`), `canonical`, `og:type=article`, `og:title`,
@@ -108,9 +122,10 @@ returns it with:
   image.
 - **Body**: the detail view already open (`.posts-section.hidden`,
   `#post-detail.active`) with the post rendered by server-side `marked`, marked
-  `data-ssr`. This is a fallback for crawlers that render JS poorly (Naver) —
-  it deliberately does **not** replicate the client's `marked` overrides, KaTeX
-  or the series TOC. The client re-renders over it as usual; when it replaces
+  `data-ssr`, plus the series TOC (same markup as `buildSeriesToc()`, minus the
+  repo link) so posts in a series link to each other in the raw HTML. This is a
+  fallback for crawlers that render JS poorly (Naver) — it deliberately does
+  **not** replicate the client's `marked` overrides or KaTeX. The client re-renders over it as usual; when it replaces
   `data-ssr` content it keeps the scroll position (or re-scrolls to `#anchor`,
   which the TOC/KaTeX shifted) instead of jumping to the top.
 
@@ -128,7 +143,7 @@ use `SITE_URL`, falling back to the request's `x-forwarded-proto` + `host`.
 to crawlers). Both are routes, not static files, because they embed the
 absolute URL.
 
-Everything `public/index.html` loads must use **absolute paths** (`/styles/…`,
+Everything `views/index.html` loads must use **absolute paths** (`/styles/…`,
 `/scripts/…`) — relative ones resolve under `/post/` and the `*` fallback
 answers them with HTML.
 
@@ -229,12 +244,12 @@ To link to another post from a body, write the path: `[제목](/post/2026-10-22-
 
 `vercel.json` pins `regions: ["icn1"]` (Seoul) — the audience is Korean, and the default US region added 200ms+ per round trip.
 
-Only `/api/*`, `/post/:slug`, `/sitemap.xml` and `/robots.txt` are rewritten to
+Only `/`, `/api/*`, `/post/:slug`, `/sitemap.xml` and `/robots.txt` are rewritten to
 the Express function; everything else is served from `public/` by Vercel. A new
 server-rendered URL needs a rewrite there too — it works under `npm run dev`
 (Express serves everything) and 404s on Vercel without one. The function's
-`includeFiles` must cover `content/**` **and** `public/index.html` (the `/post`
-template); check a `/post/<slug>` URL on a preview deployment after touching it.
+`includeFiles` must cover `content/**` **and** `views/index.html` (the template);
+check `/` and a `/post/<slug>` URL on a preview deployment after touching it.
 
 Visits are counted by Vercel Web Analytics (`/_vercel/insights/script.js` in
 `index.html`, enabled in the Vercel dashboard). Vercel serves that path itself on

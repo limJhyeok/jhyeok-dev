@@ -23,8 +23,9 @@ AI Engineer의 개인 블로그입니다. 프로젝트, 개발 글, 월별 회�
 │       └── frontmatter.js
 ├── content/
 │   └── posts/            # 블로그 글 (YYYY-MM-DD-slug.md)
+├── views/
+│   └── index.html        # / 와 /post/<slug> 의 서버 렌더링 템플릿
 ├── public/
-│   ├── index.html
 │   ├── styles/main.css
 │   └── scripts/app.js
 ├── .github/workflows/ci.yml
@@ -103,7 +104,7 @@ GET  /api/profile             소셜 링크 → { github, linkedin }
 
 ## 커스터마이징
 
-**블로그 정보**: `public/index.html`에서 이름과 tagline 수정
+**블로그 정보**: `views/index.html`에서 이름과 tagline 수정
 
 **색상**: `public/styles/main.css` CSS 변수 수정
 
