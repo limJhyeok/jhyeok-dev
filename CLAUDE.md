@@ -30,6 +30,8 @@ views/
 public/
   scripts/app.js    # all frontend logic (router, pagination, markdown, KaTeX)
   styles/main.css   # CSS variables + component styles
+scripts/
+  nb2post.mjs       # Jupyter notebook → post markdown (see *Notebook posts*)
 ```
 
 ### Two-view SPA pattern
@@ -232,6 +234,33 @@ summary: "Optional. If set, used as excerpt in list view instead of auto-generat
 
 To link to another post from a body, write the path: `[제목](/post/2026-10-22-tau-bench)`
 — not the file name and not a `#/…` hash. The click listener keeps it in-app.
+
+### Notebook posts
+
+The `딥러닝 기초` series (`2026-12-18-dl-basics-N.md`) is **generated** from the
+notebooks in the sibling repo `../dl-basics`
+(https://github.com/limJhyeok/dl-basics). The notebook is the source of truth:
+edit it, then regenerate — hand edits to the post body are overwritten.
+
+```bash
+node scripts/nb2post.mjs ../dl-basics/0N_*.ipynb content/posts/2026-12-18-dl-basics-N.md
+```
+
+- Only the body is regenerated; the post's existing frontmatter is kept (the
+  post file must already exist with one, including `series_repo`, which builds
+  the GitHub/Colab box).
+- Figures the notebook loads from `raw.githubusercontent.com/<repo>/…/images/`
+  are copied from `../dl-basics/images/` into `public/images/dl-basics-N/`;
+  image outputs are extracted there as `out-<cell>-<n>.png`. Old files in that
+  folder are not removed — delete ones the post no longer references.
+- The first cell's Colab badge, `# ` title and series line are dropped (they
+  duplicate the frontmatter title and the box).
+- Code cells over 40 lines are collapsed in `<details>`; stdout over 60 lines
+  is truncated; stderr is dropped. Outputs are wrapped in `<div class="nb-output">`
+  (styled in `main.css`).
+- Check the result under `npm run dev`: no `.katex-error`, no broken image.
+  KaTeX's "Unicode text character used in math mode" console warnings for
+  Korean inside `$…$` are harmless.
 
 `category` value must match the `data-filter` attribute in `index.html` nav exactly (case-sensitive) — a post whose category has no matching nav button only ever shows under All. The category also appears in the URL (`/#/dev`); a URL naming an unknown category falls back to the full list instead of rendering an empty page.
 
