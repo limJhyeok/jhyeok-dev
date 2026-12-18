@@ -465,6 +465,19 @@ a.series-toc-title:hover {
   font-size: 0.9rem;
 }
 
+/* Notebook cell output (scripts/nb2post.mjs): sits right under its code cell */
+.post-content .nb-output pre {
+  margin-top: -1rem;
+  background-color: #fff;
+  border-left: 3px solid var(--light-border);
+  font-size: 0.85rem;
+}
+
+.post-content .nb-output img {
+  display: block;
+  margin: -0.5rem auto 1.5rem;
+}
+
 .post-content a {
   color: var(--accent-color);
   text-decoration: none;
