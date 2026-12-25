@@ -6,6 +6,10 @@ import {
   readTemplate, renderHomePage, renderPostPage, renderNotFoundPage, renderSitemap, renderRobots,
   slugToId, idToSlug,
 } from './lib/page.js';
+import {
+  commentsEnabled, parseComment, parseContent, verifyTurnstile, isAdminKey, checkPassword,
+  listComments, addComment, updateComment, deleteComment,
+} from './lib/comments.js';
 
 const app = express();
 
@@ -14,17 +18,17 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .map(origin => origin.trim())
   .filter(Boolean); // 빈값 제거
 
-app.use(cors({
-  origin: (origin, callback) => {
-    // same-origin / server-to-server 허용
-    if (!origin) return callback(null, true);
+// 브라우저는 same-origin 이라도 POST 에는 Origin 을 붙인다. 요청 host 와 같으면 허용해야
+// ALLOWED_ORIGINS 에 없는 주소(preview 배포 등)에서도 댓글을 쓸 수 있다.
+const isSameOrigin = (origin, req) => URL.canParse(origin) && new URL(origin).host === req.get('host');
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error('Not allowed by CORS'));
+app.use(cors((req, callback) => {
+  const origin = req.get('origin');
+  // Origin 없음 = same-origin GET / server-to-server
+  if (!origin || isSameOrigin(origin, req) || allowedOrigins.includes(origin)) {
+    return callback(null, { origin: true });
   }
+  return callback(new Error('Not allowed by CORS'));
 }));
 
 app.use(express.json());
@@ -58,6 +62,84 @@ app.get('/api/posts/:id', async (req, res) => {
   res.set('Cache-Control', cacheControl('public, s-maxage=300, stale-while-revalidate=600'));
   res.json(post);
 });
+
+// ============ Comments ============
+// Vercel 이 x-real-ip 를 실제 접속 IP 로 덮어쓰므로 클라이언트가 위조할 수 없다
+const clientIp = req => req.get('x-real-ip') || req.socket.remoteAddress || '';
+
+// 댓글 요청 공통 처리. 설정이 없거나 DB 가 멈춰도 글은 그대로 보이고 댓글만 503 이 된다.
+const commentRoute = handler => async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!commentsEnabled()) return res.status(503).json({ error: '댓글을 사용할 수 없습니다.' });
+  try {
+    await handler(req, res);
+  } catch (err) {
+    console.error('Comment request failed:', err);
+    res.set('Cache-Control', 'no-store').status(503)
+      .json({ error: '댓글 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
+  }
+};
+
+app.get('/api/posts/:id/comments', commentRoute(async (req, res) => {
+  if (!await getPost(req.params.id)) return res.status(404).json({ error: 'Post not found' });
+  const comments = await listComments(req.params.id);
+  // 글을 열 때마다 DB 를 깨우지 않도록 edge 에만 짧게 캐시한다
+  res.set('Cache-Control', cacheControl('public, max-age=0, s-maxage=30'));
+  res.json({ comments, turnstileSiteKey: process.env.TURNSTILE_SITE_KEY });
+}));
+
+app.post('/api/posts/:id/comments', commentRoute(async (req, res) => {
+  if (!await getPost(req.params.id)) return res.status(404).json({ error: 'Post not found' });
+  const { error, ...input } = parseComment(req.body);
+  if (error) return res.status(400).json({ error });
+
+  const ip = clientIp(req);
+  if (!await verifyTurnstile(req.body.turnstileToken, ip)) {
+    return res.status(403).json({ error: '스팸 방지 확인에 실패했습니다. 다시 시도해 주세요.' });
+  }
+
+  const comment = await addComment(req.params.id, input, ip);
+  if (!comment) return res.status(429).json({ error: '댓글을 너무 자주 쓰고 있습니다. 잠시 후 다시 시도해 주세요.' });
+  res.status(201).json({ comment });
+}));
+
+const COMMENT_NOT_FOUND = [404, '이미 삭제된 댓글입니다.'];
+const PASSWORD_ERRORS = {
+  'not-found': COMMENT_NOT_FOUND,
+  'no-password': [403, '비밀번호 없이 쓴 댓글은 수정하거나 삭제할 수 없습니다.'],
+  locked: [429, '비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤에 다시 시도해 주세요.'],
+  wrong: [403, '비밀번호가 맞지 않습니다.'],
+};
+const sendError = (res, [status, error]) => res.status(status).json({ error });
+
+// 숫자가 아닌 id 는 라우트에 걸리지 않는다. 9자리면 Postgres integer 범위 안이다.
+const COMMENT_PATH = '/api/comments/:id(\\d{1,9})';
+
+// 수정은 작성자만 — 관리자가 고치면 쓰지 않은 말이 작성자 이름으로 남는다
+app.patch(COMMENT_PATH, commentRoute(async (req, res) => {
+  const { error, content } = parseContent(req.body);
+  if (error) return res.status(400).json({ error });
+
+  const id = Number(req.params.id);
+  const result = await checkPassword(id, req.body.password);
+  if (result !== 'ok') return sendError(res, PASSWORD_ERRORS[result]);
+
+  const comment = await updateComment(id, content);
+  if (!comment) return sendError(res, COMMENT_NOT_FOUND);
+  res.json({ comment });
+}));
+
+// 비밀번호 자리에 관리자 키(COMMENT_ADMIN_KEY)를 넣으면 어떤 댓글이든 지운다
+app.delete(COMMENT_PATH, commentRoute(async (req, res) => {
+  const id = Number(req.params.id);
+  const password = req.body?.password;
+  if (!isAdminKey(password)) {
+    const result = await checkPassword(id, password);
+    if (result !== 'ok') return sendError(res, PASSWORD_ERRORS[result]);
+  }
+  if (!await deleteComment(id)) return sendError(res, COMMENT_NOT_FOUND);
+  res.status(204).end();
+}));
 
 // ============ Profile ============
 app.get('/api/profile', (_, res) => {
