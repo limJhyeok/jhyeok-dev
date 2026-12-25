@@ -407,6 +407,12 @@ a.series-toc-title:hover {
   margin: 1.5rem 0 0.75rem;
 }
 
+.post-content h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+}
+
 .post-content p {
   margin-bottom: 1rem;
   line-height: 1.8;
