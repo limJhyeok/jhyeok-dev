@@ -596,6 +596,8 @@ async function showPostDetail(postId) {
       window.scrollTo(0, 0);
     }
 
+    // 스크롤 위치를 정한 뒤에 붙여야, 이전 글을 읽던 위치 때문에 댓글을 미리 불러오지 않는다
+    window.Comments?.show(postId);
   } catch (err) {
     console.error('Failed to load post detail:', err);
     renderedUrl = null; // 실패한 라우트를 '렌더 완료'로 남겨두면 재시도가 막힌다
@@ -603,6 +605,7 @@ async function showPostDetail(postId) {
 }
 
 function showListView() {
+  window.Comments?.hide(); // comments.js 를 못 불러와도 글과 목록은 동작해야 한다
   document.title = SITE_TITLE;
   document.getElementById('post-detail').classList.remove('active');
   document.querySelector('.posts-section').classList.remove('hidden');

@@ -595,6 +595,145 @@ a.series-toc-title:hover {
   border-radius: 4px;
 }
 
+/* 댓글 (scripts/comments.js) */
+.comments {
+  padding: 2rem 0 1rem;
+  border-top: 1px solid var(--light-border);
+}
+
+.comments:empty {
+  display: none;
+}
+
+.comments-title {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.comment-list {
+  list-style: none;
+}
+
+.comment {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--light-border);
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.comment-name {
+  font-weight: 600;
+  color: var(--primary-color);
+  overflow-wrap: anywhere;
+}
+
+.comment-date,
+.comment-hint {
+  font-size: 0.85rem;
+  color: var(--secondary-color);
+}
+
+.comment-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.comment-action {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--secondary-color);
+  cursor: pointer;
+}
+
+.comment-action:hover {
+  color: var(--accent-color);
+}
+
+/* 줄바꿈은 쓴 그대로, 띄어쓰기 없는 긴 글자는 화면 안에서 접는다 */
+.comment-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-form {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.comment-form-inline {
+  margin-top: 0.6rem;
+}
+
+.comment-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+/* 글자가 16px 보다 작으면 iOS 가 입력할 때 화면을 확대한다 */
+.comment-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  background-color: var(--light-bg);
+  border: 1px solid var(--light-border);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+.comment-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.comment-error {
+  font-size: 0.9rem;
+  color: #c0392b;
+}
+
+.comment-error:empty,
+.comment-turnstile:empty {
+  display: none;
+}
+
+.comment-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.comment-submit {
+  padding: 0.45rem 1.1rem;
+  background-color: var(--accent-color);
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.comment-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Footer */
 .footer {
   border-top: 1px solid var(--light-border);
