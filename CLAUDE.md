@@ -21,6 +21,7 @@ api/
   lib/
     posts.js        # getAllPosts(), getPost(id) — reads content/posts/*.md
     page.js         # server HTML: / (post list) and /post/<slug> (head + body), sitemap, robots
+    comments.js     # anonymous comments: validation, Turnstile, passwords, Neon queries
     frontmatter.js  # parseFrontmatter(raw) → { meta, content }
     live-reload.js  # npm run dev only — SSE reload, injected into server-sent HTML
 content/
@@ -28,10 +29,12 @@ content/
 views/
   index.html        # single HTML shell — two views + #pagination container; template for / and /post
 public/
-  scripts/app.js    # all frontend logic (router, pagination, markdown, KaTeX)
+  scripts/app.js    # frontend logic (router, pagination, markdown, KaTeX)
+  scripts/comments.js # comment section under a post (window.Comments)
   styles/main.css   # CSS variables + component styles
 scripts/
   nb2post.mjs       # Jupyter notebook → post markdown (see *Notebook posts*)
+  comments-schema.sql # comments table — run by hand in the Neon SQL Editor
 ```
 
 ### Two-view SPA pattern
@@ -212,9 +215,44 @@ binding it to the local `renderer` instance loses the `this.parser` that
 
 The post API routes, `/post/:slug`, `/sitemap.xml` and `/robots.txt` set `Cache-Control` (`s-maxage`, mostly + `stale-while-revalidate`) so Vercel's edge serves repeat reads without invoking the function. 404s are `no-store`. `stale-while-revalidate` also applies to the browser cache, so the first reload after editing a post can still show the old body; `npm run dev` sends `no-store` everywhere to avoid that.
 
-### No database
+### Comments
 
-The blog is fully static-content driven — posts come from `content/posts/*.md` and nothing else is persisted. There was previously an Upstash Redis (Vercel KV) view counter; it was removed after the instance was deprovisioned. If you ever reintroduce per-post counters, do **not** block rendering on the fetch: render the post first and fill the number in asynchronously.
+Posts come from `content/posts/*.md` only; the one thing persisted elsewhere is
+comments, in Neon Postgres (Singapore). Never block post rendering on them: if
+the env vars are missing or the DB is down, the comment routes answer `503` and
+the post is unaffected.
+
+```
+GET    /api/posts/:id/comments   list + Turnstile site key (edge-cached 30s)
+POST   /api/posts/:id/comments   { nickname?, password?, content, turnstileToken }
+PATCH  /api/comments/:id         { content, password }
+DELETE /api/comments/:id         { password }  — author's password or COMMENT_ADMIN_KEY
+```
+
+- **No accounts.** An optional per-comment password (scrypt hash) proves
+  authorship; a comment written without one can only be deleted by the admin.
+  The admin key goes in the same delete-password box, so every comment shows a
+  delete button. The admin cannot edit — that would put words under the author's
+  name.
+- `checkPassword()` counts the attempt *before* comparing, in one conditional
+  `UPDATE`. Comparing first would let parallel requests slip past the 5-try lock.
+  The admin key has no lock, so keys under 20 characters are ignored.
+- Writes are limited to 5 per IP per 10 minutes. Only an HMAC of the IP is stored,
+  keyed with `TURNSTILE_SECRET_KEY` (rotating it just resets the limits).
+- **Comments are untrusted input.** `comments.js` builds DOM with `el()` /
+  `textContent`; never put a comment field into `innerHTML`.
+- `app.js` calls `Comments.show(postId)` after rendering a post and
+  `Comments.hide()` on lists. Loading waits until the section is within 600px of
+  the viewport, so readers who don't scroll down never wake the DB. A response
+  that arrives after moving to another post is dropped (`state !== current`).
+- After a write, `sessionStorage` makes that tab add `?t=` to the list URL for
+  60s, bypassing the edge cache so the author sees the change on reload. Other
+  readers can see the old list for up to about 30s.
+- Comments are keyed by the post's **file name**. Renaming a post orphans them
+  until you run `UPDATE comments SET post_id = 'new.md' WHERE post_id = 'old.md'`.
+- Length limits live in both `api/lib/comments.js` and the schema's `CHECK`s.
+  There is no migration tool: change the schema file and run the matching
+  `ALTER TABLE` by hand.
 
 ### Post frontmatter
 
@@ -266,8 +304,9 @@ node scripts/nb2post.mjs ../dl-basics/0N_*.ipynb content/posts/2026-12-18-dl-bas
 
 ### Security decisions made
 
-- CORS: `ALLOWED_ORIGINS` env var (comma-separated) — **set `ALLOWED_ORIGINS` in Vercel before deploying**. An empty value rejects every cross-origin request; same-origin requests (no `Origin` header) always pass.
-- There are no write endpoints and no user-supplied input is stored or rendered. The only escaping path is server-side: `escapeHtml()` in `page.js` for frontmatter values written into `/post` HTML (attributes break on a `"` in a title). Client innerHTML is unescaped author content — reintroduce escaping there before inserting anything user-supplied.
+- CORS: `ALLOWED_ORIGINS` env var (comma-separated) — **set `ALLOWED_ORIGINS` in Vercel before deploying**. An empty value rejects every cross-origin request; same-origin requests always pass.
+- Browsers send `Origin` on same-origin `POST`/`PATCH`/`DELETE` too, so the CORS check also accepts an `Origin` whose host equals the request host. Without that, comments fail on any domain missing from `ALLOWED_ORIGINS` (e.g. previews).
+- The comment routes are the only write endpoints, and comments the only user-supplied input; they are stored raw and rendered as text nodes (see *Comments*). Server-side, `escapeHtml()` in `page.js` covers frontmatter values written into `/post` HTML (attributes break on a `"` in a title). Client innerHTML in `app.js` is unescaped author content — don't insert anything user-supplied there.
 
 ### Deployment
 
@@ -291,4 +330,6 @@ Search Console counts Google search impressions/clicks only, not visits.
 See `.env.example`. All are optional; the app runs without any of them.
 - `ALLOWED_ORIGINS` — CORS whitelist (e.g. `https://your-blog.vercel.app`)
 - `SITE_URL` — absolute origin for `og:url` / `canonical` / sitemap (no trailing slash). Unset falls back to the request host, which on a preview deployment puts the preview domain into `canonical` — set it for production
+- `DATABASE_URL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` — comments; all three or comments are off. The production Turnstile keys only work on the registered hostname, so local and Vercel Preview use Cloudflare's test keys (in `.env.example`). Local values go in `.env` — `.env.local` is not read
+- `COMMENT_ADMIN_KEY` — optional, deletes any comment
 - `GITHUB_URL`, `LINKEDIN_URL` — header social icons; unset renders them as disabled
