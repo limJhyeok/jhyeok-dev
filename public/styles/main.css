@@ -465,6 +465,11 @@ a.series-toc-title:hover {
   font-size: 0.9rem;
 }
 
+/* highlight.js 테마의 `pre code.hljs { padding: 1em }` 가 pre 여백에 더해지지 않게 */
+.post-content pre code.hljs {
+  padding: 0;
+}
+
 /* Notebook cell output (scripts/nb2post.mjs): sits right under its code cell */
 .post-content .nb-output pre {
   margin-top: -1rem;
@@ -593,6 +598,9 @@ a.series-toc-title:hover {
   padding: 1rem;
   background-color: #f9f9f9;
   border-radius: 4px;
+
+  /* 화면보다 긴 수식은 페이지를 밀지 않고 상자 안에서 스크롤된다 */
+  overflow: auto hidden;
 }
 
 /* 댓글 (scripts/comments.js) */
@@ -867,6 +875,16 @@ a.series-toc-title:hover {
 
   .post-content h2 {
     font-size: 1.25rem;
+  }
+
+  /* 코드 한 줄에 더 많은 글자가 들어가게 */
+  .post-content pre {
+    padding: 0.75rem;
+  }
+
+  .post-content pre code,
+  .post-content .nb-output pre {
+    font-size: 0.8rem;
   }
 
   .post-item-tags {
