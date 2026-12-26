@@ -273,6 +273,35 @@ summary: "Optional. If set, used as excerpt in list view instead of auto-generat
 To link to another post from a body, write the path: `[제목](/post/2026-10-22-tau-bench)`
 — not the file name and not a `#/…` hash. The click listener keeps it in-app.
 
+### Code blocks in posts
+
+A phone (390px) fits about 48 characters per code line; longer lines scroll
+sideways. When writing a code block in a post:
+
+- **Keep lines to about 60 characters** (a Korean character counts as 2). This
+  is a recommendation, not a hard limit: don't put every argument on its own line
+  just to reach 48, and leave a line long if breaking it hurts readability.
+- **Put comments on the line above the code**, not at the end of the line.
+- Split nested calls into intermediate variables, and replace arguments or
+  logging irrelevant to the explanation with `...`.
+
+Existing posts don't need a bulk rewrite. For notebook posts, apply this in the
+notebook, not in the generated markdown.
+
+### Prose in posts
+
+Sentences wrap on their own: no character limit, and don't break lines by hand
+to fit a width. Only elements that don't wrap need care on a phone:
+
+- **Tables**: aim for 3 columns or fewer, with short phrases in the cells. Cells
+  are `white-space: nowrap`, so one long sentence makes the whole table scroll.
+  A comparison that really needs more columns is fine.
+- **Long URLs**: write `[제목](URL)`, not the bare URL.
+- **Inline code** over about 40 characters: move it to a code block.
+
+A bare URL or inline code wider than the screen pushes the whole page sideways,
+because post bodies deliberately have no `overflow-wrap`.
+
 ### Notebook posts
 
 The `딥러닝 기초` series (`2026-12-18-dl-basics-N.md`) is **generated** from the
