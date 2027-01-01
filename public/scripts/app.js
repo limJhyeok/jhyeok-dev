@@ -633,6 +633,41 @@ function markLightImages(contentEl) {
   });
 }
 
+// 코드 블록마다 복사 버튼을 붙인다. 노트북 실행 결과(.nb-output)는 소스 코드가 아니라서 뺀다.
+// 버튼은 <pre> 바깥의 래퍼에 둔다 — 긴 코드를 가로로 스크롤해도 제자리에 있게 하기 위해서다.
+function addCopyButtons(contentEl) {
+  contentEl.querySelectorAll('pre > code').forEach(code => {
+    if (code.closest('.nb-output')) return;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.textContent = '복사';
+
+    let timer;
+    button.addEventListener('click', async () => {
+      let copied = true;
+      try {
+        // marked 가 코드 끝에 붙인 줄바꿈은 뺀다 (터미널에 붙여넣을 때 바로 실행되지 않게)
+        await navigator.clipboard.writeText(code.textContent.replace(/\n$/, ''));
+      } catch {
+        copied = false; // 권한 거부, 또는 https 가 아니라 clipboard API 가 없는 경우
+      }
+      button.textContent = copied ? '복사됨' : '복사 실패';
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.textContent = '복사';
+      }, 2000);
+    });
+
+    const pre = code.parentElement;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.replaceWith(wrapper);
+    wrapper.append(pre, button);
+  });
+}
+
 async function showPostDetail(postId) {
   try {
     // Markdown 원문 가져오기
@@ -696,6 +731,7 @@ async function showPostDetail(postId) {
     });
 
     contentEl.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+    addCopyButtons(contentEl);
     renderMathInElement(contentEl, {
       delimiters: [
         { left: '$$', right: '$$', display: true },
