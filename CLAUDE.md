@@ -231,6 +231,9 @@ where the margin beside the centered 900px column fits it — changing
   to it. Clashes, including with hand-written anchors, get `-1`, `-2`.
 - TOC links are plain in-page anchors; they don't go through `navigate()`.
 - Headings need `scroll-margin-top` to clear the sticky header.
+- `updateTocHighlight()` marks the last heading above the header's bottom edge
+  + 24px with `aria-current`. That line must stay below `scroll-margin-top`
+  (7rem), or a clicked heading highlights the one before it.
 
 ### Comments
 

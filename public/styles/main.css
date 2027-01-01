@@ -432,6 +432,12 @@ a.series-toc-title:hover {
   color: var(--accent-color);
 }
 
+.post-toc a[aria-current] {
+  font-weight: 600;
+  color: var(--accent-color);
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
+
 /* Post Content Styles */
 .post-content h1 {
   font-size: 2.5rem;
