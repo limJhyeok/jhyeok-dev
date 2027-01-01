@@ -693,6 +693,16 @@ function buildLlmMarkdown(meta, content, postId) {
   ].join('\n');
 }
 
+// window.open 은 쓰지 않는다 — 확장 프로그램(팝업 차단 등)이 함수가 아닌 값으로 바꿔 놓는
+// 경우가 있었다. 일반 링크를 누르는 방식은 그 영향을 받지 않는다.
+function openInNewTab(url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.click();
+}
+
 const CHATBOTS = [
   { name: 'ChatGPT', url: 'https://chat.openai.com/' },
   { name: 'Claude', url: 'https://claude.ai/new' },
@@ -720,7 +730,7 @@ function createLlmActions(getMarkdown) {
       // 새 탭이 먼저 열리면 이 페이지가 포커스를 잃어 복사가 거부된다 — 복사를 끝내고 연다
       event.preventDefault();
       menu.hidePopover();
-      if (await copy()) window.open(url, '_blank', 'noopener,noreferrer');
+      if (await copy()) openInNewTab(url);
     });
     menu.append(link);
   });
@@ -886,7 +896,7 @@ async function loadProfile() {
 function setupSocialIcon(id, url) {
   const btn = document.getElementById(id);
   if (url) {
-    btn.addEventListener('click', () => window.open(url, '_blank', 'noopener,noreferrer'));
+    btn.addEventListener('click', () => openInNewTab(url));
   } else {
     btn.classList.add('social-icon--unset');
     btn.addEventListener('click', () => showSocialTooltip(btn, '링크 미설정'));
