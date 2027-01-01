@@ -597,6 +597,42 @@ function scheduleTocHighlight() {
   });
 }
 
+// 가장자리가 대부분 흰색에 가까운 그림(다이어그램·차트)에 표시를 단다 — 다크 모드에서만 모양이 달라진다.
+// 32×32 로 줄여 가장자리 픽셀만 본다.
+function markLightImages(contentEl) {
+  const SIZE = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  const mark = img => {
+    if (!ctx || !img.naturalWidth) return;
+    try {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(img, 0, 0, SIZE, SIZE);
+      const { data } = ctx.getImageData(0, 0, SIZE, SIZE);
+      let edge = 0;
+      let light = 0;
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const x = i % SIZE;
+        const y = Math.floor(i / SIZE);
+        if (x > 0 && x < SIZE - 1 && y > 0 && y < SIZE - 1) continue;
+        const [r, g, b] = data.subarray(i * 4, i * 4 + 3);
+        edge++;
+        if (0.299 * r + 0.587 * g + 0.114 * b >= 235) light++;
+      }
+      img.classList.toggle('is-light-surface', light / edge >= 0.5);
+    } catch {
+      // 다른 도메인의 그림은 픽셀을 읽을 수 없다 — 표시 없이 둔다
+    }
+  };
+
+  contentEl.querySelectorAll('img').forEach(img => {
+    if (img.complete) mark(img);
+    else img.addEventListener('load', () => mark(img), { once: true });
+  });
+}
+
 async function showPostDetail(postId) {
   try {
     // Markdown 원문 가져오기
@@ -668,6 +704,7 @@ async function showPostDetail(postId) {
       ignoredClasses: ['literal-dollar'],
     });
     renderPostToc(headings);
+    markLightImages(contentEl);
 
     document.title = `${meta.title} - LimJhyeok`;
     document.querySelector('.posts-section').classList.add('hidden');

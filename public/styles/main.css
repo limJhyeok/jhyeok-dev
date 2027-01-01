@@ -45,6 +45,8 @@
   --skeleton-shine: #2d3139;
   --hover-shadow: rgb(0 0 0 / 40%);
   --scroll-shadow: rgb(0 0 0 / 60%);
+  --image-frame: #f8fafc;
+  --image-frame-border: rgb(255 255 255 / 12%);
 }
 
 * {
@@ -619,6 +621,19 @@ a.series-toc-title:hover {
   margin: 1.5rem 0;
   border-radius: 4px;
   border: 1px solid var(--light-border);
+}
+
+/* 다크 모드에서 그림의 눈부심을 줄인다 */
+[data-theme="dark"] .post-content img {
+  filter: brightness(0.92) contrast(1.03);
+}
+
+/* 배경이 흰 그림(app.js 의 markLightImages)은 종이처럼 보이도록 테두리를 두른다 */
+[data-theme="dark"] .post-content img.is-light-surface {
+  padding: 12px;
+  background-color: var(--image-frame);
+  border-color: var(--image-frame-border);
+  border-radius: 12px;
 }
 
 /* Table styles */

@@ -230,7 +230,10 @@ it to `app.js` brings back a white flash.
   `var(--surface)`, …): it won't follow the theme.
 - `#hljs-dark` is loaded after the light highlight.js theme and switched with its
   `media` attribute.
-- Post images are left as they are; their backgrounds are opaque.
+- In dark mode every post image is dimmed slightly, and images with a mostly
+  white edge get a paper-like frame: `markLightImages()` adds `.is-light-surface`
+  by sampling edge pixels once the image loads. Nothing to mark by hand; light
+  mode is unaffected.
 
 ### Post table of contents
 
