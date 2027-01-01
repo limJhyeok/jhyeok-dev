@@ -597,6 +597,42 @@ function scheduleTocHighlight() {
   });
 }
 
+// 가장자리가 대부분 흰색에 가까운 그림(다이어그램·차트)에 표시를 단다 — 다크 모드에서만 모양이 달라진다.
+// 32×32 로 줄여 가장자리 픽셀만 본다.
+function markLightImages(contentEl) {
+  const SIZE = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  const mark = img => {
+    if (!ctx || !img.naturalWidth) return;
+    try {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(img, 0, 0, SIZE, SIZE);
+      const { data } = ctx.getImageData(0, 0, SIZE, SIZE);
+      let edge = 0;
+      let light = 0;
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const x = i % SIZE;
+        const y = Math.floor(i / SIZE);
+        if (x > 0 && x < SIZE - 1 && y > 0 && y < SIZE - 1) continue;
+        const [r, g, b] = data.subarray(i * 4, i * 4 + 3);
+        edge++;
+        if (0.299 * r + 0.587 * g + 0.114 * b >= 235) light++;
+      }
+      img.classList.toggle('is-light-surface', light / edge >= 0.5);
+    } catch {
+      // 다른 도메인의 그림은 픽셀을 읽을 수 없다 — 표시 없이 둔다
+    }
+  };
+
+  contentEl.querySelectorAll('img').forEach(img => {
+    if (img.complete) mark(img);
+    else img.addEventListener('load', () => mark(img), { once: true });
+  });
+}
+
 async function showPostDetail(postId) {
   try {
     // Markdown 원문 가져오기
@@ -628,7 +664,7 @@ async function showPostDetail(postId) {
 
     contentEl.innerHTML = `
       <h1>${meta.title}</h1>
-      <div style="display:flex;justify-content:space-between;margin-bottom:2rem;color:#666;font-size:0.9rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:2rem;color:var(--secondary-color);font-size:0.9rem;">
         <span>${new Date(meta.date).toLocaleDateString('ko-KR')} · ${meta.category}</span>
       </div>
 
@@ -668,6 +704,7 @@ async function showPostDetail(postId) {
       ignoredClasses: ['literal-dollar'],
     });
     renderPostToc(headings);
+    markLightImages(contentEl);
 
     document.title = `${meta.title} - LimJhyeok`;
     document.querySelector('.posts-section').classList.add('hidden');
@@ -733,6 +770,31 @@ function showSocialTooltip(anchor, message) {
   tooltip._timer = setTimeout(() => tooltip.classList.remove('visible'), 2000);
 }
 
+// 다크 모드 버튼. 저장된 테마를 처음 적용하는 일은 index.html 의 <head> 스크립트가 한다.
+function setupThemeToggle() {
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  btn.setAttribute('aria-pressed', isDark());
+
+  btn.addEventListener('click', () => {
+    const dark = !isDark();
+    // 요소마다 전환 시간이 달라 얼룩져 보이지 않도록, 바꾸는 순간에는 transition 을 끈다
+    root.classList.add('theme-switching');
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    document.getElementById('hljs-dark').media = dark ? 'all' : 'not all';
+    btn.setAttribute('aria-pressed', dark);
+    void root.offsetHeight; // 새 색을 transition 없이 확정한 뒤에 되살린다
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      // 저장하지 못하면 이번 방문에만 적용된다
+    }
+  });
+}
+
 // 초기화
 document.addEventListener('DOMContentLoaded', async () => {
   // history.back() 을 쓰면 시리즈 목차로 글 A → 글 B 를 오간 뒤에
@@ -740,6 +802,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelector('.back-btn')
     .addEventListener('click', () => navigate(listRoute()));
   loadProfile();
+  setupThemeToggle();
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {

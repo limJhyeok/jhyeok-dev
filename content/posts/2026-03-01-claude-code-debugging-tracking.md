@@ -7,7 +7,7 @@ tags: ["디버깅", "개발자"]
 ---
 <a href="https://github.com/limJhyeok/jhyeok-dev/commit/eb3caa40fed806367db7053d5b7f0a29dd25c932" target="_blank" style="text-decoration:none;">
   <div style="
-      border:1px solid #e1e4e8;
+      border:1px solid var(--light-border);
       border-radius:10px;
       padding:16px;
       transition:0.2s;

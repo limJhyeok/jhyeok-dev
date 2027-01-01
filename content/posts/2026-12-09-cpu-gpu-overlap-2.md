@@ -9,7 +9,7 @@ series_repo: https://github.com/limJhyeok/vopt-learning
 series_order: 2
 ---
 
-<div style="border:1px solid #e1e4e8; border-radius:10px; padding:16px; margin-bottom:2rem;">
+<div style="border:1px solid var(--light-border); border-radius:10px; padding:16px; margin-bottom:2rem;">
   <strong>🔗 vopt-learning</strong> · 실습 노트북<br/>
   CUDA Stream·Event와 Pageable/Pinned Memory 전송을 비교한 실험 코드가 들어 있습니다.<br/>
   <a href="https://github.com/limJhyeok/vopt-learning/blob/main/notebooks/host-device-overlap/02_cpu_gpu_overlap.ipynb" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a> · <a href="https://colab.research.google.com/github/limJhyeok/vopt-learning/blob/main/notebooks/host-device-overlap/02_cpu_gpu_overlap.ipynb" target="_blank" rel="noopener noreferrer">Colab에서 열기</a>
@@ -109,7 +109,7 @@ def timed_gpu_run(fn):
 * **`wall_ms` (CPU 시계):** `t0`부터 `t1`까지의 실제 경과 시간입니다. `fn`의 파이썬 코드 실행, 명령 등록, GPU의 `A → B → C` 실행이 **모두 끝날 때까지**의 시간입니다.
 * **`gpu_ms` (GPU 시계):** GPU가 `start_ev`를 지난 시점부터 `end_ev`를 지난 시점까지의 시간입니다.
 
-<figure style="margin:1.5rem 0;"><video src="/images/cpu-gpu-overlap-2/cuda-event-timer.mp4" autoplay muted loop playsinline controls preload="metadata" aria-label="CPU와 GPU 두 줄의 타임라인 애니메이션. ① CPU가 torch.cuda.synchronize()로 GPU의 이전 작업이 끝나길 기다린 뒤 t0를 기록한다. ② CPU는 rec(start), 커널 A·B·C, rec(end)를 큐에 넣자마자 다음 줄로 넘어가고, GPU는 이를 순서대로 나중에 실행한다. ③ CPU는 synchronize()에서 GPU가 end를 지날 때까지 기다린 뒤 t1을 기록한다. CPU 시계로 잰 wall_ms = t1 − t0와 GPU 시계로 잰 gpu_ms = start → end가 거의 같은 구간을 덮는다" style="width:100%;margin:0;display:block;"></video><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.6;">CPU는 명령을 큐에 넣고, GPU는 나중에 실행한다. 이 데코레이터에서는 wall_ms ≥ gpu_ms이지만, 그 차이는 양 끝의 짧은 지연뿐이다</figcaption></figure>
+<figure style="margin:1.5rem 0;"><video src="/images/cpu-gpu-overlap-2/cuda-event-timer.mp4" autoplay muted loop playsinline controls preload="metadata" aria-label="CPU와 GPU 두 줄의 타임라인 애니메이션. ① CPU가 torch.cuda.synchronize()로 GPU의 이전 작업이 끝나길 기다린 뒤 t0를 기록한다. ② CPU는 rec(start), 커널 A·B·C, rec(end)를 큐에 넣자마자 다음 줄로 넘어가고, GPU는 이를 순서대로 나중에 실행한다. ③ CPU는 synchronize()에서 GPU가 end를 지날 때까지 기다린 뒤 t1을 기록한다. CPU 시계로 잰 wall_ms = t1 − t0와 GPU 시계로 잰 gpu_ms = start → end가 거의 같은 구간을 덮는다" style="width:100%;margin:0;display:block;"></video><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.6;">CPU는 명령을 큐에 넣고, GPU는 나중에 실행한다. 이 데코레이터에서는 wall_ms ≥ gpu_ms이지만, 그 차이는 양 끝의 짧은 지연뿐이다</figcaption></figure>
 
 여기서 헷갈리기 쉬운 점이 하나 있습니다. **`gpu_ms`는 "GPU가 실제로 연산한 시간"이 아닙니다.** `start_ev`와 `end_ev` 사이의 **GPU 타임라인 경과 시간**이라서, 그 사이에 GPU가 놀았던 시간도 포함됩니다.
 

@@ -15,7 +15,7 @@ tags: ["회고", "해커톤", "SK하이닉스", "AI 역량평가", "Codex", "Cla
 
 <a href="https://github.com/limJhyeok/skaihack" target="_blank" style="text-decoration:none;">
   <div style="
-      border:1px solid #e1e4e8;
+      border:1px solid var(--light-border);
       border-radius:10px;
       padding:16px;
       transition:0.2s;
@@ -28,7 +28,7 @@ tags: ["회고", "해커톤", "SK하이닉스", "AI 역량평가", "Codex", "Cla
 
 <a href="https://github.com/limJhyeok/fdekit" target="_blank" style="text-decoration:none;">
   <div style="
-      border:1px solid #e1e4e8;
+      border:1px solid var(--light-border);
       border-radius:10px;
       padding:16px;
       transition:0.2s;
