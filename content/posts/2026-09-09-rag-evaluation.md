@@ -13,7 +13,7 @@ series_repo: https://github.com/limJhyeok/evalrag
 >
 > RAG는 "검색 → 생성"을 잇는 파이프라인입니다. 제대로 동작하는지 확인하려면 **성능·비용·검증·디버깅** 네 축으로 **E2E + 구성요소별** 평가가 필요합니다. 이 글은 공개 문서(「2025년 8월 온라인쇼핑동향」)를 활용해 **소량 데이터셋**만으로도 평가 프레임을 세우는 과정을 정리하고, **실패 사례에서 개선점**(Query Rewriting · Reranking · Table-aware Chunking 등)을 도출합니다.
 >
-> 평가 지표와 개념을 넓게 정리한 글은 <a href="#" onclick="showPostDetail('2026-09-09-rag-evaluation-concepts.md');return false;">RAG 평가, 무엇을 어떻게 측정할 것인가</a> 를 참고해 주세요.
+> 평가 지표와 개념을 넓게 정리한 글은 [RAG 평가, 무엇을 어떻게 측정할 것인가](/post/2026-09-09-rag-evaluation-concepts) 를 참고해 주세요.
 
 ## 1. 왜 RAG 평가가 필요한가
 

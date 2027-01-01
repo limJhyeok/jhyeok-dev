@@ -9,7 +9,7 @@ series_order: 1
 ---
 
 > 이 글은 **AI Agent 평가의 개념과 방법 지도(map)** 를 정리한 글입니다.
-> RAG 시스템에 초점을 맞춘 평가 개념은 <a href="#" onclick="showPostDetail('2026-09-09-rag-evaluation-concepts.md');return false;">RAG 평가, 무엇을 어떻게 측정할 것인가</a> 글에서 다룹니다.
+> RAG 시스템에 초점을 맞춘 평가 개념은 [RAG 평가, 무엇을 어떻게 측정할 것인가](/post/2026-09-09-rag-evaluation-concepts) 글에서 다룹니다.
 
 AI Agent는 단순히 질문에 답하는 모델이 아닙니다. **스스로 계획을 세우고, tool을 호출하고, 여러 단계를 거쳐 목표 상태에 도달하는 시스템**입니다. 그래서 "정답을 맞혔는가"만 확인하는 평가로는 Agent의 품질을 제대로 알 수 없습니다. 답은 맞았지만 엉뚱한 tool을 다섯 번 호출했을 수도 있고, 우연히 정답 노드에 도달했을 수도 있습니다.
 

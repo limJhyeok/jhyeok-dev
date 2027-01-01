@@ -25,7 +25,7 @@ series_repo: https://github.com/limJhyeok/mcp-tutorial
 - MCP tool을 만들고, 호출하고, 기존 MCP server에 연결하는 방법
 - MCP tool을 Large Language Model과 통합하는 방법
 
-그런데 이 마지막 글에서도 여전히 다루지 못한 주제가 있습니다. 강의를 닫기 전에 중요한 개념 하나를 알려드리고 싶습니다. **resources**입니다.
+그런데 이 마지막 글에서도 여전히 다루지 못한 주제가 있습니다. 시리즈를 마치기 전에 중요한 개념 하나를 알려드리고 싶습니다. **resources**입니다.
 
 **resource**는 tool과 비슷하지만 핵심적인 차이가 있습니다. **의미 있는 연산을 수행하지 않는다**는 점입니다. 구조화된 데이터 조각에 더 가깝다고 생각하면 됩니다.
 
