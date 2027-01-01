@@ -253,6 +253,14 @@ where the margin beside the centered 900px column fits it — changing
   + 24px with `aria-current`. That line must stay below `scroll-margin-top`
   (7rem), or a clicked heading highlights the one before it.
 
+### Code copy button
+
+`addCopyButtons()` wraps each `<pre>` in `.code-block` and adds a `.code-copy`
+button. The button sits outside the `<pre>` so it doesn't move when long code is
+scrolled sideways. Notebook outputs (`.nb-output`) get none. It is always visible,
+not only on hover, so readers notice it. The clipboard API needs https or
+`localhost`: opening the dev server by LAN IP shows `복사 실패`.
+
 ### Comments
 
 Posts come from `content/posts/*.md` only; the one thing persisted elsewhere is

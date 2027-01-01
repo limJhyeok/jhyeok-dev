@@ -585,6 +585,32 @@ a.series-toc-title:hover {
   padding: 0;
 }
 
+/* 코드 복사 버튼 (app.js 의 addCopyButtons) */
+.code-block {
+  position: relative;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--light-border);
+  border-radius: 4px;
+  background-color: var(--light-bg);
+  color: var(--secondary-color);
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+}
+
+.code-copy:hover {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
 /* atom-one-dark 의 주석 색은 어두운 배경에서 거의 읽히지 않는다 */
 [data-theme="dark"] .hljs-comment,
 [data-theme="dark"] .hljs-quote {
