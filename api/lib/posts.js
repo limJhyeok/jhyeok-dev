@@ -39,6 +39,7 @@ export async function getAllPosts() {
         id: file,
         title: meta.title,
         date: meta.date,
+        updated: meta.updated || null,
         category: meta.category,
         tags: meta.tags || [],
         excerpt: meta.summary || makeExcerpt(content),

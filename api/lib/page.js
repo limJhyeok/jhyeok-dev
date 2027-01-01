@@ -38,10 +38,16 @@ function escapeHtml(text) {
 
 function injectHead(template, title, tags) {
   return template
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    // 치환값을 함수로 넘긴다 — 문자열이면 제목·요약 속 $& $' 등이 치환 패턴으로 해석된다
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(OVERRIDDEN_META, '')
-    .replace(HEAD_END, `\n${tags.map(t => `    ${t}`).join('\n')}\n  </head>`);
+    .replace(HEAD_END, () => `\n${tags.map(t => `    ${t}`).join('\n')}\n  </head>`);
 }
+
+// 검색엔진용 구조화 데이터. script 안에서는 HTML 이스케이프가 풀리지 않으므로 escapeHtml 대신
+// < 만 \u003c 로 바꿔 값 속의 </script> 가 태그를 닫지 못하게 한다.
+const jsonLd = data =>
+  `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
 
 // 본문 대체본: JS 를 실행하지 않는(또는 렌더링이 약한) 크롤러를 위한 것이다.
 // 클라이언트의 marked 설정(html-demo, ~ 처리, \$ 마스킹)·KaTeX·목차는 옮기지 않는다 — 텍스트와 링크가
@@ -129,8 +135,14 @@ function renderPostList(posts) {
 }
 
 export function renderHomePage(template, { posts, siteUrl }) {
+  const url = `${siteUrl}/`;
+  const tags = [
+    `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    // 검색 결과에 표시되는 사이트 이름
+    jsonLd({ '@type': 'WebSite', name: SITE_NAME, url, inLanguage: 'ko' }),
+  ];
   return template
-    .replace(HEAD_END, `\n    <link rel="canonical" href="${escapeHtml(`${siteUrl}/`)}" />\n  </head>`)
+    .replace(HEAD_END, () => `\n${tags.map(t => `    ${t}`).join('\n')}\n  </head>`)
     .replace(
       /(<div id="posts-list" class="posts-list")>[\s\S]*?(<\/div>)/,
       // data-ssr: 클라이언트가 처음 목록을 불러오는 동안 이 목록을 스켈레톤으로 지우지 않게 하는 표시
@@ -155,7 +167,20 @@ export function renderPostPage(template, { meta, content, slug, siteUrl, posts }
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
     ...(meta.date ? [metaTag('property', 'article:published_time', meta.date)] : []),
+    ...(meta.updated ? [metaTag('property', 'article:modified_time', meta.updated)] : []),
     ...(meta.tags || []).map(tag => metaTag('property', 'article:tag', tag)),
+    jsonLd({
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: 'ko',
+      datePublished: meta.date,
+      dateModified: meta.updated || meta.date,
+      author: { '@type': 'Person', name: SITE_NAME, url: `${siteUrl}/` },
+      keywords: meta.tags,
+    }),
   ];
 
   return injectBody(injectHead(template, `${title} - ${SITE_NAME}`, tags), {
@@ -174,7 +199,7 @@ export function renderSitemap(posts, siteUrl) {
     { loc: `${siteUrl}/` },
     ...posts.map(p => ({
       loc: `${siteUrl}/post/${encodeURIComponent(idToSlug(p.id))}`,
-      lastmod: p.date,
+      lastmod: p.updated || p.date,
     })),
   ];
   const entries = urls.map(({ loc, lastmod }) =>

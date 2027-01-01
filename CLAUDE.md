@@ -119,7 +119,9 @@ other too.
 
 - **`<head>`**: post `<title>`, `description` (`summary`, else `makeExcerpt()`;
   `\$` unescaped to `$`), `canonical`, `og:type=article`, `og:title`,
-  `og:description`, `og:url`, `article:published_time`, `article:tag`. The
+  `og:description`, `og:url`, `article:published_time`, `article:modified_time`
+  (only with `updated`), `article:tag`, and a `BlogPosting` JSON-LD block (`/`
+  gets a `WebSite` one; `jsonLd()` escapes `<`, not `escapeHtml()`). The
   template's site-wide `description` / `og:type|title|description` tags are
   removed first (`OVERRIDDEN_META`) — a duplicate property is read differently by
   each bot. Adding a site-wide meta tag to `index.html` that should vary per post
@@ -263,6 +265,7 @@ date: 2025-03-01
 category: dev        # used for nav filter (All/Dev/AI)
 tags: ["tag1", "tag2"]
 summary: "Optional. If set, used as excerpt in list view instead of auto-generated."
+updated: 2025-04-01  # optional, set on a substantial edit: sitemap lastmod + dateModified (not shown on screen)
 ---
 ```
 
