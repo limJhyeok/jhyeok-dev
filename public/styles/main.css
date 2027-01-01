@@ -22,6 +22,31 @@
   --scroll-shadow: rgb(0 0 0 / 14%);
 }
 
+/* 다크 모드 — 헤더의 버튼으로 켠다. 이름의 light 는 기본 테마에서 온 것이다 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary-color: #f2f3f5;
+  --secondary-color: #a4a9b3;
+  --accent-color: #6cb2ff;
+  --light-bg: #16181c;
+  --light-border: #353a43;
+  --light-text: #d6d9de;
+  --inverse-text: #16181c;
+  --code-text: #ff8fc0;
+  --error-color: #ff8a7a;
+  --surface: #23262d;
+  --surface-subtle: #1e2127;
+  --surface-stripe: #1b1e23;
+  --surface-toc: #1b1e23;
+  --accent-soft: #1c2f47;
+  --spinner-track: #2b3140;
+  --skeleton-base: #23262d;
+  --skeleton-shine: #2d3139;
+  --hover-shadow: rgb(0 0 0 / 40%);
+  --scroll-shadow: rgb(0 0 0 / 60%);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -125,6 +150,20 @@ body {
 
 .social-icon:hover {
   color: var(--primary-color);
+}
+
+.theme-switching * {
+  transition: none !important;
+}
+
+/* 누르면 바뀔 모드의 아이콘을 보여 준다 */
+.theme-icon-light,
+[data-theme="dark"] .theme-icon-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-light {
+  display: block;
 }
 
 .social-icon--unset {
@@ -544,6 +583,12 @@ a.series-toc-title:hover {
   padding: 0;
 }
 
+/* atom-one-dark 의 주석 색은 어두운 배경에서 거의 읽히지 않는다 */
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-quote {
+  color: #9198a5;
+}
+
 /* Notebook cell output (scripts/nb2post.mjs): sits right under its code cell */
 .post-content .nb-output pre {
   margin-top: -1rem;
@@ -932,7 +977,7 @@ a.series-toc-title:hover {
   }
 
   .nav-social {
-    gap: 0.5rem;
+    gap: 0.25rem;
   }
 
   .post-item-header {

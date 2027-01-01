@@ -733,6 +733,31 @@ function showSocialTooltip(anchor, message) {
   tooltip._timer = setTimeout(() => tooltip.classList.remove('visible'), 2000);
 }
 
+// 다크 모드 버튼. 저장된 테마를 처음 적용하는 일은 index.html 의 <head> 스크립트가 한다.
+function setupThemeToggle() {
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  btn.setAttribute('aria-pressed', isDark());
+
+  btn.addEventListener('click', () => {
+    const dark = !isDark();
+    // 요소마다 전환 시간이 달라 얼룩져 보이지 않도록, 바꾸는 순간에는 transition 을 끈다
+    root.classList.add('theme-switching');
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    document.getElementById('hljs-dark').media = dark ? 'all' : 'not all';
+    btn.setAttribute('aria-pressed', dark);
+    void root.offsetHeight; // 새 색을 transition 없이 확정한 뒤에 되살린다
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      // 저장하지 못하면 이번 방문에만 적용된다
+    }
+  });
+}
+
 // 초기화
 document.addEventListener('DOMContentLoaded', async () => {
   // history.back() 을 쓰면 시리즈 목차로 글 A → 글 B 를 오간 뒤에
@@ -740,6 +765,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelector('.back-btn')
     .addEventListener('click', () => navigate(listRoute()));
   loadProfile();
+  setupThemeToggle();
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {

@@ -40,6 +40,24 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css"
     />
+    <!-- 다크 모드일 때만 media 를 all 로 바꿔 위 테마를 덮는다 -->
+    <link
+      id="hljs-dark"
+      rel="stylesheet"
+      media="not all"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
+    />
+    <!-- 저장된 테마 적용: 밝은 화면이 먼저 번쩍이지 않도록 본문을 그리기 전에 실행한다 -->
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.getElementById("hljs-dark").media = "all";
+        }
+      } catch {
+        // localStorage 를 못 쓰면 기본(라이트)으로 보여 준다
+      }
+    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <!-- Vercel Web Analytics: 방문 집계 (대시보드에서 Enable 해야 수집됨) -->
     <script>
@@ -69,6 +87,40 @@
             </li>
           </ul>
           <div class="nav-social">
+            <button
+              type="button"
+              class="social-icon"
+              id="theme-toggle"
+              aria-label="다크 모드"
+              aria-pressed="false"
+            >
+              <svg
+                class="theme-icon-dark"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="20"
+                height="20"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg
+                class="theme-icon-light"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                width="20"
+                height="20"
+              >
+                <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+                <path
+                  d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"
+                />
+              </svg>
+            </button>
             <button class="social-icon" id="github-icon" aria-label="GitHub">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

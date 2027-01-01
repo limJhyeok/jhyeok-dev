@@ -217,6 +217,21 @@ binding it to the local `renderer` instance loses the `this.parser` that
 
 The post API routes, `/post/:slug`, `/sitemap.xml` and `/robots.txt` set `Cache-Control` (`s-maxage`, mostly + `stale-while-revalidate`) so Vercel's edge serves repeat reads without invoking the function. 404s are `no-store`. `stale-while-revalidate` also applies to the browser cache, so the first reload after editing a post can still show the old body; `npm run dev` sends `no-store` everywhere to avoid that.
 
+### Dark mode
+
+Light is the default even when the OS prefers dark; `#theme-toggle` sets
+`data-theme="dark"` on `<html>` and stores the choice in `localStorage.theme`.
+An inline script in `<head>` applies the stored theme before first paint — moving
+it to `app.js` brings back a white flash.
+
+- Every color lives in the `:root` variables in `main.css`, with dark values in
+  `:root[data-theme="dark"]`. Don't write a literal color in a rule, or in an
+  inline `style` in a post (use `var(--secondary-color)`, `var(--light-border)`,
+  `var(--surface)`, …): it won't follow the theme.
+- `#hljs-dark` is loaded after the light highlight.js theme and switched with its
+  `media` attribute.
+- Post images are left as they are; their backgrounds are opaque.
+
 ### Post table of contents
 
 `#post-toc` lists the post's `h2`/`h3` in the right margin (`h4` is left out:

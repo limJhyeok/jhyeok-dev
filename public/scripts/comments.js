@@ -88,7 +88,7 @@ window.Comments = (() => {
         sitekey: state.siteKey,
         appearance: 'interaction-only',
         language: 'ko',
-        theme: 'light',
+        theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
         retry: 'never',
         callback: resolve,
         'error-callback': fail,
