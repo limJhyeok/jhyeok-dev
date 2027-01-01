@@ -633,32 +633,127 @@ function markLightImages(contentEl) {
   });
 }
 
+const strokeIcon = (className, size, paths) =>
+  `<svg class="${className}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+const COPY_ICON = strokeIcon('llm-icon', 15,
+  '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>');
+const AI_ICON = strokeIcon('llm-icon', 16,
+  '<path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M19 15v6M16 18h6"/>');
+const EXTERNAL_ICON = strokeIcon('llm-chevron', 13, '<path d="M7 17L17 7M8 7h9v9"/>');
+const CHEVRON_ICON = strokeIcon('llm-chevron', 13, '<path d="M6 9l6 6 6-6"/>');
+
+// 누르면 getText() 의 결과를 클립보드에 넣고 2초간 결과를 보여주는 버튼.
+// copy() 는 버튼을 누르는 것과 같은 동작이고, 복사에 성공했는지를 돌려준다.
+function createCopyButton(className, label, getText, icon = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.innerHTML = icon;
+  const text = document.createElement('span');
+  text.textContent = label;
+  button.append(text);
+
+  let timer;
+  const copy = async () => {
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(getText());
+    } catch {
+      copied = false; // 권한 거부, 또는 https 가 아니라 clipboard API 가 없는 경우
+    }
+    text.textContent = copied ? '복사됨' : '복사 실패';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      text.textContent = label;
+    }, 2000);
+    return copied;
+  };
+  button.addEventListener('click', copy);
+  return { button, copy };
+}
+
+// 코드(첫 그룹)는 그대로 두고, 그 밖의 `](/…)` · `src="/…"` · `href="/…"` 만 찾는다
+const CODE_OR_ROOT_PATH = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)|(\]\(|\b(?:src|href)=")\/(?!\/)/g;
+
+// LLM 에 붙여넣을 마크다운: 원문 앞에 제목·출처를 붙이고, 사이트 밖에서는 열 수 없는
+// 그림·글 링크의 상대 경로를 전체 주소로 바꾼다.
+function buildLlmMarkdown(meta, content, postId) {
+  const body = content.replace(CODE_OR_ROOT_PATH, (matched, code, prefix) =>
+    code ? matched : `${prefix}${location.origin}/`
+  );
+  return [
+    `# ${meta.title}`,
+    '',
+    `- 원문: ${location.origin}/post/${encodeURIComponent(idToSlug(postId))}`,
+    `- 작성일: ${meta.date}`,
+    '',
+    body.trim(),
+    '',
+  ].join('\n');
+}
+
+const CHATBOTS = [
+  { name: 'ChatGPT', url: 'https://chat.openai.com/' },
+  { name: 'Claude', url: 'https://claude.ai/new' },
+  { name: 'Gemini', url: 'https://gemini.google.com/app' },
+];
+
+// 글 제목 아래의 [LLM용 복사 | AI 사이트에서 질문]. 글은 URL 에 담기엔 길어서, 복사해 두고
+// 챗봇을 새 탭으로 열어 독자가 붙여넣게 한다.
+function createLlmActions(getMarkdown) {
+  const { button, copy } = createCopyButton('copy-button', 'LLM용 복사', getMarkdown, COPY_ICON);
+
+  // 바깥 클릭·Esc 로 닫히는 동작은 popover 가 해준다
+  const menu = document.createElement('div');
+  menu.id = 'llm-menu';
+  menu.className = 'llm-menu';
+  menu.popover = 'auto';
+  menu.innerHTML = '<p>복사된 글을 붙여넣고 질문해 보세요</p>';
+  CHATBOTS.forEach(({ name, url }) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML = `<span>${name}로 이동</span>${EXTERNAL_ICON}`;
+    link.addEventListener('click', async event => {
+      // 새 탭이 먼저 열리면 이 페이지가 포커스를 잃어 복사가 거부된다 — 복사를 끝내고 연다
+      event.preventDefault();
+      menu.hidePopover();
+      if (await copy()) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+    menu.append(link);
+  });
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'copy-button';
+  toggle.innerHTML = `${AI_ICON}<span>AI 사이트에서 질문</span>${CHEVRON_ICON}`;
+  toggle.setAttribute('popovertarget', menu.id);
+  // popover 는 페이지 기준으로 놓이므로 버튼 아래, 오른쪽 끝에 직접 맞춘다
+  menu.addEventListener('beforetoggle', event => {
+    if (event.newState !== 'open') return;
+    const rect = toggle.getBoundingClientRect();
+    menu.style.top = `${rect.bottom + window.scrollY + 6}px`;
+    menu.style.right = `${document.documentElement.clientWidth - rect.right}px`;
+  });
+
+  const group = document.createElement('div');
+  group.className = 'llm-actions';
+  group.append(button, toggle, menu);
+  return group;
+}
+
 // 코드 블록마다 복사 버튼을 붙인다. 노트북 실행 결과(.nb-output)는 소스 코드가 아니라서 뺀다.
 // 버튼은 <pre> 바깥의 래퍼에 둔다 — 긴 코드를 가로로 스크롤해도 제자리에 있게 하기 위해서다.
 function addCopyButtons(contentEl) {
   contentEl.querySelectorAll('pre > code').forEach(code => {
     if (code.closest('.nb-output')) return;
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'code-copy';
-    button.textContent = '복사';
-
-    let timer;
-    button.addEventListener('click', async () => {
-      let copied = true;
-      try {
-        // marked 가 코드 끝에 붙인 줄바꿈은 뺀다 (터미널에 붙여넣을 때 바로 실행되지 않게)
-        await navigator.clipboard.writeText(code.textContent.replace(/\n$/, ''));
-      } catch {
-        copied = false; // 권한 거부, 또는 https 가 아니라 clipboard API 가 없는 경우
-      }
-      button.textContent = copied ? '복사됨' : '복사 실패';
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        button.textContent = '복사';
-      }, 2000);
-    });
+    // marked 가 코드 끝에 붙인 줄바꿈은 뺀다 (터미널에 붙여넣을 때 바로 실행되지 않게)
+    const { button } = createCopyButton('copy-button code-copy', '복사', () =>
+      code.textContent.replace(/\n$/, '')
+    );
 
     const pre = code.parentElement;
     const wrapper = document.createElement('div');
@@ -699,7 +794,7 @@ async function showPostDetail(postId) {
 
     contentEl.innerHTML = `
       <h1>${meta.title}</h1>
-      <div style="display:flex;justify-content:space-between;margin-bottom:2rem;color:var(--secondary-color);font-size:0.9rem;">
+      <div class="post-meta-row" style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:space-between;align-items:center;margin-bottom:2rem;color:var(--secondary-color);font-size:0.9rem;">
         <span>${new Date(meta.date).toLocaleDateString('ko-KR')} · ${meta.category}</span>
       </div>
 
@@ -709,6 +804,9 @@ async function showPostDetail(postId) {
         ${html}
       </div>
     `;
+    contentEl.querySelector('.post-meta-row').append(
+      createLlmActions(() => buildLlmMarkdown(meta, content, postId))
+    );
     const headings = assignHeadingIds(contentEl);
     contentEl.querySelectorAll('.demo-block').forEach(block => {
       block.querySelectorAll('.demo-tab').forEach(tab => {

@@ -585,15 +585,8 @@ a.series-toc-title:hover {
   padding: 0;
 }
 
-/* 코드 복사 버튼 (app.js 의 addCopyButtons) */
-.code-block {
-  position: relative;
-}
-
-.code-copy {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
+/* 복사 버튼 (app.js 의 createCopyButton) — 코드 블록과 글 제목 아래에서 함께 쓴다 */
+.copy-button {
   padding: 0.15rem 0.55rem;
   border: 1px solid var(--light-border);
   border-radius: 4px;
@@ -606,9 +599,96 @@ a.series-toc-title:hover {
   user-select: none;
 }
 
-.code-copy:hover {
+.copy-button:hover {
   color: var(--accent-color);
   border-color: var(--accent-color);
+}
+
+/* 글 제목 아래의 [LLM용 복사 | AI 사이트에서 질문] — 바탕은 차분하게 두고 아이콘에만 강조색을 쓴다 */
+.llm-actions {
+  display: flex;
+  border: 1px solid var(--light-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.llm-actions .copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: none;
+  border-radius: 0;
+  color: var(--primary-color);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+
+.llm-actions .copy-button + .copy-button {
+  border-left: 1px solid var(--light-border);
+}
+
+.llm-actions .copy-button:hover,
+.llm-actions:has(.llm-menu:popover-open) .copy-button + .copy-button {
+  background-color: var(--surface);
+}
+
+/* 묶음의 overflow: hidden 에 포커스 테두리가 잘리지 않게 */
+.llm-actions .copy-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.llm-icon {
+  color: var(--accent-color);
+}
+
+.llm-chevron {
+  color: var(--secondary-color);
+}
+
+.llm-menu {
+  position: absolute;
+  inset: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--light-border);
+  border-radius: 10px;
+  background-color: var(--light-bg);
+  box-shadow: 0 8px 24px var(--scroll-shadow);
+}
+
+.post-content .llm-menu p {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  color: var(--secondary-color);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.post-content .llm-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  border-radius: 6px;
+  color: var(--primary-color);
+  font-size: 0.88rem;
+}
+
+.post-content .llm-menu a:hover,
+.post-content .llm-menu a:focus-visible {
+  background-color: var(--surface);
+}
+
+.code-block {
+  position: relative;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
 }
 
 /* atom-one-dark 의 주석 색은 어두운 배경에서 거의 읽히지 않는다 */

@@ -253,7 +253,20 @@ where the margin beside the centered 900px column fits it — changing
   + 24px with `aria-current`. That line must stay below `scroll-margin-top`
   (7rem), or a clicked heading highlights the one before it.
 
-### Code copy button
+### Copy buttons
+
+Both kinds come from `createCopyButton()`.
+
+`LLM용 복사`, in the date row under the title, copies the post's raw markdown
+(`buildLlmMarkdown()`): title, source URL and date, then the body with
+root-relative `/images/…` and `/post/…` links made absolute. Paths inside code
+are left alone.
+
+`AI 사이트에서 질문` beside it opens a menu (native `popover`) of the sites in
+`CHATBOTS`. The wording says the reader leaves for another site; don't make it
+sound like the blog itself answers. Picking one copies the same markdown, then opens the site in a new
+tab for the reader to paste into: posts are too long to pass in a URL. Keep that
+order: opening the tab first takes focus away and the clipboard write is refused.
 
 `addCopyButtons()` wraps each `<pre>` in `.code-block` and adds a `.code-copy`
 button. The button sits outside the `<pre>` so it doesn't move when long code is
