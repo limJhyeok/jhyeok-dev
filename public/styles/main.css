@@ -385,6 +385,59 @@ a.series-toc-title:hover {
   padding: 1.5rem 0 3rem;
 }
 
+/* 앵커로 이동했을 때 고정 헤더에 가려지지 않게 한다 */
+.post-content [id] {
+  scroll-margin-top: 7rem;
+}
+
+/* 본문 옆 목차 — 가운데 놓인 900px 본문의 오른쪽 여백에 들어갈 때만 보인다 */
+.post-toc {
+  display: none;
+}
+
+@media (width >= 1380px) {
+  .post-toc:not(:empty) {
+    display: block;
+    position: fixed;
+    top: 8rem;
+    left: calc(50% + 460px);
+    width: min(260px, calc(50% - 480px));
+    max-height: calc(100vh - 11rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-left: 1px solid var(--light-border);
+    font-size: 0.83rem;
+    line-height: 1.45;
+  }
+}
+
+.post-toc ul {
+  list-style: none;
+}
+
+.post-toc a {
+  display: block;
+  padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+  color: var(--secondary-color);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.post-toc .post-toc-h3 a {
+  padding-left: 1.8rem;
+}
+
+.post-toc a:hover {
+  color: var(--accent-color);
+}
+
+.post-toc a[aria-current] {
+  font-weight: 600;
+  color: var(--accent-color);
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
+
 /* Post Content Styles */
 .post-content h1 {
   font-size: 2.5rem;
@@ -873,6 +926,10 @@ a.series-toc-title:hover {
 
   .post-item-title {
     font-size: 1.1rem;
+  }
+
+  .post-content [id] {
+    scroll-margin-top: 4rem;
   }
 
   .post-content h1 {

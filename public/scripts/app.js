@@ -513,6 +513,90 @@ function buildSeriesToc(meta, currentId) {
     </nav>`;
 }
 
+// 본문 제목(h2·h3)에 앵커 id 를 붙인다. 제목이 겹치거나 본문에 이미 있는 앵커(#appendix 등)와
+// 같으면 -1, -2 를 덧붙인다. KaTeX 가 돌면 textContent 에 수식이 두 번 들어가므로 그 전에 부른다.
+function assignHeadingIds(contentEl) {
+  const headings = [...contentEl.querySelectorAll('.post-body :is(h2, h3)')];
+  headings.forEach(heading => {
+    if (heading.id) return;
+    const base = heading.textContent.trim().toLowerCase()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+      .replace(/\s+/g, '-') || 'section';
+    let id = base;
+    for (let n = 1; document.getElementById(id); n++) id = `${base}-${n}`;
+    heading.id = id;
+  });
+  return headings;
+}
+
+let tocEntries = []; // 지금 글의 { heading, link } — 본문 순서
+
+// 본문 옆 목차. 링크는 평범한 인-페이지 앵커라 라우터를 거치지 않는다.
+// 좁은 화면에서는 CSS 가 숨긴다. 수식이 든 제목을 그대로 옮기려고 KaTeX 렌더링 뒤에 부른다.
+function renderPostToc(headings) {
+  const tocEl = document.getElementById('post-toc');
+  tocEl.replaceChildren();
+  tocEntries = [];
+  if (headings.length < 2) return;
+
+  const list = document.createElement('ul');
+  headings.forEach(heading => {
+    const label = heading.cloneNode(true);
+    label.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
+    label.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+
+    const link = document.createElement('a');
+    link.href = `#${encodeURIComponent(heading.id)}`;
+    link.append(...label.childNodes);
+
+    const item = document.createElement('li');
+    item.className = `post-toc-${heading.tagName.toLowerCase()}`;
+    item.append(link);
+    list.append(item);
+    tocEntries.push({ heading, link });
+  });
+  tocEl.append(list);
+}
+
+// 읽고 있는 제목(고정 헤더 바로 아래를 지나간 마지막 제목)을 목차에서 강조한다
+function updateTocHighlight() {
+  const tocEl = document.getElementById('post-toc');
+  if (tocEntries.length === 0 || tocEl.getClientRects().length === 0) return; // 좁은 화면·목록
+
+  // 목차를 눌러 이동한 제목은 scroll-margin-top 만큼 아래에 멈추므로 여유를 둔다
+  const line = document.querySelector('.header').getBoundingClientRect().bottom + 24;
+  // 짧은 마지막 절은 맨 위까지 올라오지 못하므로, 페이지 끝이면 마지막 제목으로 본다
+  const atEnd = window.scrollY > 0
+    && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const current = atEnd
+    ? tocEntries.at(-1)
+    : tocEntries.findLast(({ heading }) => heading.getBoundingClientRect().top <= line);
+
+  const previous = tocEl.querySelector('[aria-current]');
+  if (previous === (current?.link ?? null)) return;
+  previous?.removeAttribute('aria-current');
+  if (!current) {
+    tocEl.scrollTop = 0; // 첫 제목보다 위
+    return;
+  }
+  current.link.setAttribute('aria-current', 'location');
+
+  // scrollIntoView 는 본문까지 움직일 수 있어 목차의 스크롤만 직접 옮긴다
+  const box = tocEl.getBoundingClientRect();
+  const rect = current.link.getBoundingClientRect();
+  if (rect.top < box.top || rect.bottom > box.bottom) {
+    tocEl.scrollTop += rect.top - box.top - box.height / 2;
+  }
+}
+
+let tocFrame = 0;
+function scheduleTocHighlight() {
+  tocFrame ||= requestAnimationFrame(() => {
+    tocFrame = 0;
+    updateTocHighlight();
+  });
+}
+
 async function showPostDetail(postId) {
   try {
     // Markdown 원문 가져오기
@@ -550,10 +634,11 @@ async function showPostDetail(postId) {
 
       ${buildSeriesToc(meta, postId)}
 
-      <div>
+      <div class="post-body">
         ${html}
       </div>
     `;
+    const headings = assignHeadingIds(contentEl);
     contentEl.querySelectorAll('.demo-block').forEach(block => {
       block.querySelectorAll('.demo-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -582,6 +667,7 @@ async function showPostDetail(postId) {
       ],
       ignoredClasses: ['literal-dollar'],
     });
+    renderPostToc(headings);
 
     document.title = `${meta.title} - LimJhyeok`;
     document.querySelector('.posts-section').classList.add('hidden');
@@ -595,6 +681,8 @@ async function showPostDetail(postId) {
     } else {
       window.scrollTo(0, 0);
     }
+
+    scheduleTocHighlight();
 
     // 스크롤 위치를 정한 뒤에 붙여야, 이전 글을 읽던 위치 때문에 댓글을 미리 불러오지 않는다
     window.Comments?.show(postId);
@@ -676,6 +764,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 뒤로/앞으로가기와 본문 앵커 이동 모두 popstate 로 온다 (pushState 로 경로를 바꾸므로 hashchange 로는 부족)
   window.addEventListener('popstate', applyRoute);
+
+  window.addEventListener('scroll', scheduleTocHighlight, { passive: true });
+  window.addEventListener('resize', scheduleTocHighlight);
 
   // 새로고침/딥링크 복원 — 목록을 그리기 전에 필터부터 확정한다
   const initial = parseRoute();

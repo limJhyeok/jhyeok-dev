@@ -217,6 +217,24 @@ binding it to the local `renderer` instance loses the `this.parser` that
 
 The post API routes, `/post/:slug`, `/sitemap.xml` and `/robots.txt` set `Cache-Control` (`s-maxage`, mostly + `stale-while-revalidate`) so Vercel's edge serves repeat reads without invoking the function. 404s are `no-store`. `stale-while-revalidate` also applies to the browser cache, so the first reload after editing a post can still show the old body; `npm run dev` sends `no-store` everywhere to avoid that.
 
+### Post table of contents
+
+`#post-toc` lists the post's `h2`/`h3` in the right margin (`h4` is left out:
+some posts have 20+). It is `position: fixed` and only shown at `width >= 1380px`,
+where the margin beside the centered 900px column fits it — changing
+`.container`'s `max-width` means updating that breakpoint and the `460px` /
+`480px` offsets.
+
+- `assignHeadingIds()` runs **before** KaTeX (rendered math duplicates
+  `textContent`), `renderPostToc()` **after** it (so the math is copied rendered).
+- Ids come from the heading text, so renaming a heading breaks shared `#…` links
+  to it. Clashes, including with hand-written anchors, get `-1`, `-2`.
+- TOC links are plain in-page anchors; they don't go through `navigate()`.
+- Headings need `scroll-margin-top` to clear the sticky header.
+- `updateTocHighlight()` marks the last heading above the header's bottom edge
+  + 24px with `aria-current`. That line must stay below `scroll-margin-top`
+  (7rem), or a clicked heading highlights the one before it.
+
 ### Comments
 
 Posts come from `content/posts/*.md` only; the one thing persisted elsewhere is
