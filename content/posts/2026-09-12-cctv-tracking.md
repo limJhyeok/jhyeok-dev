@@ -20,7 +20,7 @@ CCTV 영상 분석 시스템을 만들 때, 사람들의 얼굴이 잘 찍히도
 
 예를 들어 같은 인물들이 카메라 쪽으로 걸어오는 장면을 세 구간으로 끊어서 **얼굴 영역만** 검출하고, 검출된 얼굴을 등록 DB와 대조한 유사도를 box 위에 적어보면 이 제약이 그대로 드러납니다.
 
-<div style="display:flex;gap:0.6rem;align-items:flex-start;flex-wrap:wrap;margin:1.5rem 0;"><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-001.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-001.png" alt="역광을 받아 실루엣처럼 어둡게 보이는 원경 장면. 네 사람의 머리에 작은 주황색 얼굴 bounding box가 하나씩 있고, 각 box 위에 회색 라벨로 ??? 14%, ??? 9%, ??? 17%, ??? 11%가 적혀 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">① 원경·역광 — 얼굴 box는 네 명 모두 잡혔지만 유사도가 10%대에 머물러 전부 "???"</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-002.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-002.png" alt="인물들이 가까워져 옷과 이목구비가 또렷하게 보이는 중거리 장면. 네 사람의 얼굴 bounding box 위에 주황색 라벨로 Zoro 71%, Luffy 65%, Sanji 68%, Usopp 63%가 적혀 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">② 적정 거리 — 네 명 모두 60~70%대로 등록 DB와 매칭</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-003.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-003.png" alt="인물들이 더 가까이 다가와 상체가 화면을 가득 채운 근접 장면. 세 사람의 얼굴 box에는 Zoro 84%, Luffy 81%, Usopp 79% 라벨이 붙어 있지만, 키가 커서 머리가 화면 위로 잘려 나간 정장 차림 인물은 회색 ??? 13% 라벨이 붙어 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">③ 근접 — 세 명은 80%대로 올라가지만, 머리가 프레임 위로 잘린 인물은 다시 "???"</figcaption></figure></div>
+<div style="display:flex;gap:0.6rem;align-items:flex-start;flex-wrap:wrap;margin:1.5rem 0;"><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-001.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-001.png" alt="역광을 받아 실루엣처럼 어둡게 보이는 원경 장면. 네 사람의 머리에 작은 주황색 얼굴 bounding box가 하나씩 있고, 각 box 위에 회색 라벨로 ??? 14%, ??? 9%, ??? 17%, ??? 11%가 적혀 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">① 원경·역광 — 얼굴 box는 네 명 모두 잡혔지만 유사도가 10%대에 머물러 전부 "???"</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-002.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-002.png" alt="인물들이 가까워져 옷과 이목구비가 또렷하게 보이는 중거리 장면. 네 사람의 얼굴 bounding box 위에 주황색 라벨로 Zoro 71%, Luffy 65%, Sanji 68%, Usopp 63%가 적혀 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">② 적정 거리 — 네 명 모두 60~70%대로 등록 DB와 매칭</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/face-detection-003.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/face-detection-003.png" alt="인물들이 더 가까이 다가와 상체가 화면을 가득 채운 근접 장면. 세 사람의 얼굴 box에는 Zoro 84%, Luffy 81%, Usopp 79% 라벨이 붙어 있지만, 키가 커서 머리가 화면 위로 잘려 나간 정장 차림 인물은 회색 ??? 13% 라벨이 붙어 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">③ 근접 — 세 명은 80%대로 올라가지만, 머리가 프레임 위로 잘린 인물은 다시 "???"</figcaption></figure></div>
 
 *프라이버시 보호를 위해 실제 CCTV 영상이 아닌 애니메이션 장면으로 치환했습니다. 유사도 수치는 실제 모델 추론 결과가 아니라 설명을 위한 예시입니다*
 
@@ -34,7 +34,7 @@ CCTV 영상 분석 시스템을 만들 때, 사람들의 얼굴이 잘 찍히도
 
 앞의 세 장면을 이번에는 얼굴이 아니라 **인물 전체**를 기준으로 다시 보겠습니다.
 
-<div style="display:flex;gap:0.6rem;align-items:flex-start;flex-wrap:wrap;margin:1.5rem 0;"><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-001.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-001.png" alt="앞서 나온 역광 원경 장면과 동일한 구도. 얼굴이 아니라 네 사람의 몸 전체를 감싸는 세로로 긴 주황색 bounding box가 그려져 있고, 각 box 위에 id-001부터 id-004까지 라벨이 붙어 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">① 실루엣만 보여도 네 개의 궤적이 모두 유지됩니다</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-002.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-002.png" alt="앞서 나온 중거리 장면과 동일한 구도. 네 사람의 몸 전체를 감싸는 세로로 긴 주황색 bounding box에 id-001부터 id-004까지 라벨이 붙어 있고, 각 인물의 옷차림이 box 안에 뚜렷하게 담겨 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">② 옷차림·체형이 또렷해져도 ID는 ①과 동일하게 이어집니다</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-003.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-003.png" alt="앞서 나온 근접 장면과 동일한 구도. 얼굴 검출에서 ???로 남았던 정장 차림 인물을 포함해 네 사람 모두 몸 전체를 감싸는 주황색 bounding box와 id-001부터 id-004까지의 라벨을 유지하고 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:#666;margin-top:0.5rem;line-height:1.5;">③ 얼굴이 잘려 나간 id-003도 끊김 없이 유지됩니다</figcaption></figure></div>
+<div style="display:flex;gap:0.6rem;align-items:flex-start;flex-wrap:wrap;margin:1.5rem 0;"><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-001.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-001.png" alt="앞서 나온 역광 원경 장면과 동일한 구도. 얼굴이 아니라 네 사람의 몸 전체를 감싸는 세로로 긴 주황색 bounding box가 그려져 있고, 각 box 위에 id-001부터 id-004까지 라벨이 붙어 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">① 실루엣만 보여도 네 개의 궤적이 모두 유지됩니다</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-002.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-002.png" alt="앞서 나온 중거리 장면과 동일한 구도. 네 사람의 몸 전체를 감싸는 세로로 긴 주황색 bounding box에 id-001부터 id-004까지 라벨이 붙어 있고, 각 인물의 옷차림이 box 안에 뚜렷하게 담겨 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">② 옷차림·체형이 또렷해져도 ID는 ①과 동일하게 이어집니다</figcaption></figure><figure style="flex:1 1 210px;margin:0;"><a href="/images/cctv-tracking/tracking-003.png" target="_blank" rel="noopener" style="border-bottom:none;"><img src="/images/cctv-tracking/tracking-003.png" alt="앞서 나온 근접 장면과 동일한 구도. 얼굴 검출에서 ???로 남았던 정장 차림 인물을 포함해 네 사람 모두 몸 전체를 감싸는 주황색 bounding box와 id-001부터 id-004까지의 라벨을 유지하고 있다" style="width:100%;margin:0;"></a><figcaption style="font-size:0.82rem;color:var(--secondary-color);margin-top:0.5rem;line-height:1.5;">③ 얼굴이 잘려 나간 id-003도 끊김 없이 유지됩니다</figcaption></figure></div>
 
 얼굴 기준에서는 ②에서만 온전했던 정보가, 인물 전체 기준에서는 ①·②·③ 모두에서 유지됩니다. 즉 **화면에 계속 이어지는 선을 만드는 일은 얼굴이 아니라 전신 추적이 담당**합니다.
 
@@ -160,40 +160,40 @@ MOT 시스템 역시 모든 인물을 완벽하게 추적하지는 못합니다.
 <div style="overflow-x:auto;margin:1.5rem 0;">
 <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
 <thead><tr>
-<th style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;text-align:left;background:#f5f5f5;white-space:normal;width:16%;">비교 항목</th>
-<th style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;text-align:left;background:#f5f5f5;white-space:normal;width:42%;">Face Detector</th>
-<th style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;text-align:left;background:#f5f5f5;white-space:normal;width:42%;">MOT + Face Detector</th>
+<th style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;text-align:left;background:var(--surface);white-space:normal;width:16%;">비교 항목</th>
+<th style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;text-align:left;background:var(--surface);white-space:normal;width:42%;">Face Detector</th>
+<th style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;text-align:left;background:var(--surface);white-space:normal;width:42%;">MOT + Face Detector</th>
 </tr></thead>
 <tbody>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>핵심 메커니즘</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;">매 프레임 얼굴 bbox를 검출하고, 그 한 장의 임베딩을 Face DB와 1:N으로 직접 매칭</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;">MOT로 궤적을 먼저 만들고, 궤적 안의 주요 프레임별로 Face 임베딩을 모아 <strong>Track 단위</strong>로 Face DB와 매칭</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>핵심 메커니즘</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;">매 프레임 얼굴 bbox를 검출하고, 그 한 장의 임베딩을 Face DB와 1:N으로 직접 매칭</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;">MOT로 궤적을 먼저 만들고, 궤적 안의 주요 프레임별로 Face 임베딩을 모아 <strong>Track 단위</strong>로 Face DB와 매칭</td>
 </tr>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>저화질·각도 변화</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>취약</strong> — 얼굴이 뭉개지거나 측면이면 유사도가 떨어져 미인식되거나 타인으로 오매칭</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>강함</strong> — 궤적 안에서 얼굴이 잘 잡힌 프레임 몇 장만 확보되면 궤적 전체에 신원이 부여됨</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>저화질·각도 변화</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>취약</strong> — 얼굴이 뭉개지거나 측면이면 유사도가 떨어져 미인식되거나 타인으로 오매칭</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>강함</strong> — 궤적 안에서 얼굴이 잘 잡힌 프레임 몇 장만 확보되면 궤적 전체에 신원이 부여됨</td>
 </tr>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>Occlusion<br>(가림·등짐)</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>식별 중단</strong> — 뒷모습·숙인 얼굴·마스크 등으로 얼굴이 사라지면 그 구간은 통째로 비어 있음</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>연속성 유지</strong> — 얼굴이 안 보이는 구간도 전신 box로 궤적을 이어가고, 다시 얼굴이 보이면 그대로 복원</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>Occlusion<br>(가림·등짐)</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>식별 중단</strong> — 뒷모습·숙인 얼굴·마스크 등으로 얼굴이 사라지면 그 구간은 통째로 비어 있음</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>연속성 유지</strong> — 얼굴이 안 보이는 구간도 전신 box로 궤적을 이어가고, 다시 얼굴이 보이면 그대로 복원</td>
 </tr>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>오식별이 나타나는 방식</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>프레임 단위로 흔들림</strong> — 1초 안에 Luffy → Unknown → Zoro로 결과가 계속 바뀌는 핑퐁 현상</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>궤적 단위로 오염</strong> — 위 (f) ID Switch가 나면 Zoro의 궤적에 Luffy의 신원이 끝까지 붙어 있게 됨</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>오식별이 나타나는 방식</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>프레임 단위로 흔들림</strong> — 1초 안에 Luffy → Unknown → Zoro로 결과가 계속 바뀌는 핑퐁 현상</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>궤적 단위로 오염</strong> — 위 (f) ID Switch가 나면 Zoro의 궤적에 Luffy의 신원이 끝까지 붙어 있게 됨</td>
 </tr>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>연산 비용<br>(프레임당)</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>낮음</strong> — 얼굴 검출과 임베딩 추출만 수행해 Edge 기기에도 올릴 수 있음. 다만 원거리의 작은 얼굴까지 잡으려면 고해상도 입력이 필요해 그만큼 비용이 올라감</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>높음</strong> — 인물 검출, Re-ID feature 추출, Kalman filter, 프레임 간 association이 매 프레임 추가됨. 대신 <strong>얼굴 임베딩은 선별된 일부 프레임에서만</strong> 돌리므로 그쪽 비용은 오히려 줄어듦</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>연산 비용<br>(프레임당)</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>낮음</strong> — 얼굴 검출과 임베딩 추출만 수행해 Edge 기기에도 올릴 수 있음. 다만 원거리의 작은 얼굴까지 잡으려면 고해상도 입력이 필요해 그만큼 비용이 올라감</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;"><strong>높음</strong> — 인물 검출, Re-ID feature 추출, Kalman filter, 프레임 간 association이 매 프레임 추가됨. 대신 <strong>얼굴 임베딩은 선별된 일부 프레임에서만</strong> 돌리므로 그쪽 비용은 오히려 줄어듦</td>
 </tr>
 <tr>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>Face DB 조회 횟수</strong></td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>많음 (프레임 단위)</strong> — 화면에 N명이 있으면 N × 프레임 수만큼 조회가 발생</td>
-<td style="border:1px solid #e5e5e5;padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:#fafafa;"><strong>적음 (궤적 단위)</strong> — 궤적당 대표 프레임에 대해서만 조회하므로 DB 부하가 크게 줄어듦</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>Face DB 조회 횟수</strong></td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>많음 (프레임 단위)</strong> — 화면에 N명이 있으면 N × 프레임 수만큼 조회가 발생</td>
+<td style="border:1px solid var(--light-border);padding:0.6rem 0.8rem;vertical-align:top;white-space:normal;background:var(--surface-stripe);"><strong>적음 (궤적 단위)</strong> — 궤적당 대표 프레임에 대해서만 조회하므로 DB 부하가 크게 줄어듦</td>
 </tr>
 </tbody>
 </table>

@@ -10,7 +10,7 @@ series_order: 3
 
 <a href="https://github.com/limJhyeok/tau2-bench-agents" target="_blank" style="text-decoration:none;">
   <div style="
-      border:1px solid #e1e4e8;
+      border:1px solid var(--light-border);
       border-radius:10px;
       padding:16px;
       transition:0.2s;

@@ -5,6 +5,21 @@
   --light-bg: #fff;
   --light-border: #e0e0e0;
   --light-text: #333;
+
+  /* 강조색·진한 배경 위의 글자 */
+  --inverse-text: #fff;
+  --code-text: #d63384;
+  --error-color: #c0392b;
+  --surface: #f5f5f5;
+  --surface-subtle: #f9f9f9;
+  --surface-stripe: #fafafa;
+  --surface-toc: #fafbfc;
+  --accent-soft: #f0f6ff;
+  --spinner-track: #eef0ff;
+  --skeleton-base: #f0f0f0;
+  --skeleton-shine: #e8e8e8;
+  --hover-shadow: rgb(0 102 204 / 10%);
+  --scroll-shadow: rgb(0 0 0 / 14%);
 }
 
 * {
@@ -120,7 +135,7 @@ body {
 .social-tooltip {
   position: fixed;
   background: var(--primary-color);
-  color: #fff;
+  color: var(--inverse-text);
   font-size: 0.78rem;
   padding: 0.3rem 0.65rem;
   border-radius: 4px;
@@ -173,7 +188,7 @@ main {
 
 .post-item:hover {
   border-color: var(--accent-color);
-  box-shadow: 0 2px 8px rgb(0 102 204 / 10%);
+  box-shadow: 0 2px 8px var(--hover-shadow);
 }
 
 .post-item-header {
@@ -200,7 +215,7 @@ main {
 .post-item-category {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background-color: #f5f5f5;
+  background-color: var(--surface);
   color: var(--secondary-color);
   font-size: 0.8rem;
   border-radius: 3px;
@@ -224,7 +239,7 @@ main {
   font-size: 0.8rem;
   color: var(--accent-color);
   padding: 0.25rem 0.5rem;
-  background-color: #f0f6ff;
+  background-color: var(--accent-soft);
   border-radius: 3px;
 }
 
@@ -242,7 +257,7 @@ main {
   letter-spacing: 0.01em;
   color: var(--accent-color);
   padding: 0.2rem 0.55rem;
-  background-color: #f0f6ff;
+  background-color: var(--accent-soft);
   border-radius: 3px;
 }
 
@@ -257,7 +272,7 @@ main {
   border: 1px solid var(--light-border);
   border-left: 3px solid var(--accent-color);
   border-radius: 4px;
-  background-color: #fafbfc;
+  background-color: var(--surface-toc);
   padding: 1rem 1.25rem;
   margin-bottom: 2.5rem;
 }
@@ -336,7 +351,7 @@ a.series-toc-title:hover {
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--accent-color);
-  background-color: #f0f6ff;
+  background-color: var(--accent-soft);
   border-radius: 3px;
   white-space: nowrap;
 }
@@ -500,16 +515,16 @@ a.series-toc-title:hover {
 }
 
 .post-content code {
-  background-color: #f5f5f5;
+  background-color: var(--surface);
   padding: 0.2rem 0.4rem;
   border-radius: 3px;
   font-family: Monaco, Menlo, "Ubuntu Mono", monospace;
   font-size: 0.9rem;
-  color: #d63384;
+  color: var(--code-text);
 }
 
 .post-content pre {
-  background-color: #f5f5f5;
+  background-color: var(--surface);
   border: 1px solid var(--light-border);
   border-radius: 4px;
   padding: 1rem;
@@ -532,7 +547,7 @@ a.series-toc-title:hover {
 /* Notebook cell output (scripts/nb2post.mjs): sits right under its code cell */
 .post-content .nb-output pre {
   margin-top: -1rem;
-  background-color: #fff;
+  background-color: var(--light-bg);
   border-left: 3px solid var(--light-border);
   font-size: 0.85rem;
 }
@@ -580,13 +595,13 @@ a.series-toc-title:hover {
 }
 
 .post-content th {
-  background-color: #f5f5f5;
+  background-color: var(--surface);
   font-weight: 600;
   color: var(--primary-color);
 }
 
 .post-content tr:nth-child(even) td {
-  background-color: #fafafa;
+  background-color: var(--surface-stripe);
 }
 
 /* Demo Block (html-demo tabs) */
@@ -600,7 +615,7 @@ a.series-toc-title:hover {
 .demo-tabs {
   display: flex;
   border-bottom: 1px solid var(--light-border);
-  background-color: #f9f9f9;
+  background-color: var(--surface-subtle);
 }
 
 .demo-tab {
@@ -655,7 +670,7 @@ a.series-toc-title:hover {
 .katex-display {
   margin: 1.5rem 0;
   padding: 1rem;
-  background-color: #f9f9f9;
+  background-color: var(--surface-subtle);
   border-radius: 4px;
 
   /* 화면보다 긴 수식은 페이지를 밀지 않고 상자 안에서 스크롤된다 */
@@ -770,7 +785,7 @@ a.series-toc-title:hover {
 
 .comment-error {
   font-size: 0.9rem;
-  color: #c0392b;
+  color: var(--error-color);
 }
 
 .comment-error:empty,
@@ -792,7 +807,7 @@ a.series-toc-title:hover {
   border-radius: 4px;
   font: inherit;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--inverse-text);
   cursor: pointer;
 }
 
@@ -902,10 +917,10 @@ a.series-toc-title:hover {
         no-repeat local,
       linear-gradient(to left, var(--light-bg), transparent) right / 18px 100%
         no-repeat local,
-      linear-gradient(to right, rgb(0 0 0 / 14%), transparent) left / 18px 100%
-        no-repeat scroll,
-      linear-gradient(to left, rgb(0 0 0 / 14%), transparent) right / 18px 100%
-        no-repeat scroll;
+      linear-gradient(to right, var(--scroll-shadow), transparent) left / 18px
+        100% no-repeat scroll,
+      linear-gradient(to left, var(--scroll-shadow), transparent) right / 18px
+        100% no-repeat scroll;
   }
 
   .nav-menu::-webkit-scrollbar {
@@ -992,7 +1007,7 @@ a.series-toc-title:hover {
 
 .series-card:hover {
   border-color: var(--accent-color);
-  box-shadow: 0 2px 8px rgb(0 102 204 / 10%);
+  box-shadow: 0 2px 8px var(--hover-shadow);
 }
 
 .series-card-head {
@@ -1012,7 +1027,7 @@ a.series-toc-title:hover {
 .series-card-count {
   flex: 0 0 auto;
   padding: 0.25rem 0.75rem;
-  background-color: #f5f5f5;
+  background-color: var(--surface);
   color: var(--secondary-color);
   font-size: 0.8rem;
   border-radius: 3px;
@@ -1086,7 +1101,7 @@ a.series-toc-title:hover {
 .loading-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid #eef0ff;
+  border: 3px solid var(--spinner-track);
   border-top-color: var(--accent-color);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
@@ -1108,7 +1123,12 @@ a.series-toc-title:hover {
 }
 
 .skeleton-line {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
   border-radius: 3px;

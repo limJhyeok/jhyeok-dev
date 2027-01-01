@@ -9,7 +9,7 @@ series_repo: https://github.com/limJhyeok/vopt-learning
 series_order: 1
 ---
 
-<div style="border:1px solid #e1e4e8; border-radius:10px; padding:16px; margin-bottom:2rem;">
+<div style="border:1px solid var(--light-border); border-radius:10px; padding:16px; margin-bottom:2rem;">
   <strong>🔗 vopt-learning</strong> · 실습 노트북<br/>
   Producer-Consumer pattern을 순차 처리·Multi Thread·queue.Queue로 구현해 비교한 코드가 들어 있습니다.<br/>
   <a href="https://github.com/limJhyeok/vopt-learning/blob/main/notebooks/host-device-overlap/01_producer_consumer_pattern.ipynb" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a> · <a href="https://colab.research.google.com/github/limJhyeok/vopt-learning/blob/main/notebooks/host-device-overlap/01_producer_consumer_pattern.ipynb" target="_blank" rel="noopener noreferrer">Colab에서 열기</a>

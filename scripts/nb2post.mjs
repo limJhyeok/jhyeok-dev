@@ -118,7 +118,7 @@ const notebookUrl = `${repo.replace(/\/$/, '')}/blob/main/${nbFile}`;
 const colabUrl = `https://colab.research.google.com/github/${repoPath}/blob/main/${nbFile}`;
 const blocks = [
   `<!-- 자동 생성: ${nbFile} → scripts/nb2post.mjs. 본문은 노트북을 고친 뒤 다시 생성하세요. -->`,
-  `<div style="border:1px solid #e1e4e8; border-radius:10px; padding:16px; margin-bottom:2rem;">
+  `<div style="border:1px solid var(--light-border); border-radius:10px; padding:16px; margin-bottom:2rem;">
   이 글은 실습 노트북을 그대로 옮긴 것입니다. 코드를 직접 실행해 보려면 Colab에서 여세요.<br/>
   <a href="${notebookUrl}" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a> · <a href="${colabUrl}" target="_blank" rel="noopener noreferrer">Colab에서 열기</a>
 </div>`,

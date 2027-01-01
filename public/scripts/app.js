@@ -628,7 +628,7 @@ async function showPostDetail(postId) {
 
     contentEl.innerHTML = `
       <h1>${meta.title}</h1>
-      <div style="display:flex;justify-content:space-between;margin-bottom:2rem;color:#666;font-size:0.9rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:2rem;color:var(--secondary-color);font-size:0.9rem;">
         <span>${new Date(meta.date).toLocaleDateString('ko-KR')} · ${meta.category}</span>
       </div>
 
