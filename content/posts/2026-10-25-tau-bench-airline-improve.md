@@ -441,7 +441,7 @@ Agent와 user simulator 모두 `gpt-6-luna`(`reasoning_effort=low`)입니다.
 
 이 점수는 5.3에서 고친 task 7·39 기준으로 다시 채점한 값입니다(원래 task 기준으로는 0.822). 논문의 gpt-4o FC가 τ-airline에서 0.352였던 것과는 모델 세대·user simulator·task 버전이 모두 달라 직접 비교할 수 없습니다. 그래도 k가 커질수록 점수가 떨어지는 경향, 즉 논문이 지적한 일관성 문제는 그대로 나타납니다.
 
-**정책과 tool descriptoin만 넣은 단순한 Agent가 이미 train에서 88%를 풉니다.** 이 숫자가 뒤에서 꽤 높은 벽이 됩니다.
+**정책과 tool description만 넣은 단순한 Agent가 이미 train에서 88%를 풉니다.** 이 숫자가 뒤에서 꽤 높은 벽이 됩니다.
 
 ## 5. Train 실패 분석
 

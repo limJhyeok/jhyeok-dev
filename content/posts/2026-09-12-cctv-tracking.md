@@ -313,7 +313,7 @@ Embedder가 좋아할 얼굴을 고르는 방법은 크게 두 갈래입니다.
 2. **후보의 예측력을 검증합니다.** 각 지표가 매칭 성패를 실제로 예측하는지 AUROC로 측정하되, 점추정치가 아니라 **인물 단위 부트스트랩 신뢰구간의 하한이 0.5를 넘는지**로 판정합니다. 소수 인물이 신호를 통째로 끌고 있는 경우를 걸러내기 위해서입니다.
 3. **임계값은 AUROC가 아니라 ERC에서 정합니다.** AUROC는 순서를 얼마나 잘 매기는지만 답합니다. 운영에서 답해야 하는 질문은 "하위 몇 %를 버리면 오류율이 얼마가 되는가"이고, 그것은 ERC 곡선에서 읽습니다.
 
-이 과정에서 상식이 자주 깨집니다. "화질이 나쁘면 못 알아본다"는 직관과 달리 블러 지표나 박스 크기가 단독 기준으로는 신뢰구간을 통과하지 못하는 경우가 흔합니다. 각 단계의 구체적인 설계와 함정은 <a href="#" data-series-post="2026-09-10-cctv-probe-evaluation.md">CCTV 영상 분석, 문제는 알고리즘일까 영상 품질일까</a> 글의 5\~6절에 정리해 두었습니다.
+이 과정에서 상식이 자주 깨집니다. "화질이 나쁘면 못 알아본다"는 직관과 달리 블러 지표나 박스 크기가 단독 기준으로는 신뢰구간을 통과하지 못하는 경우가 흔합니다. 각 단계의 구체적인 설계와 함정은 [CCTV 영상 분석, 문제는 알고리즘일까 영상 품질일까](/post/2026-09-10-cctv-probe-evaluation) 글의 5\~6절에 정리해 두었습니다.
 
 
 ## Track에 어떤 person_id를 붙일 것인가
@@ -385,4 +385,4 @@ Kittler et al.의 결론은 다소 역설적입니다. 이론적으로 가장 �
 - Jiaolong Yang, Peiran Ren, Dongqing Zhang, Dong Chen, Fang Wen, Hongdong Li, Gang Hua, [Neural Aggregation Network for Video Face Recognition (arXiv:1603.05474)](https://arxiv.org/abs/1603.05474), CVPR 2017 — attention으로 흐리거나 가려진 얼굴의 비중을 낮춰 집합을 벡터 하나로 요약
 - Torsten Schlett, Christian Rathgeb, Olaf Henniger, Javier Galbally, Julian Fierrez, Christoph Busch, [Face Image Quality Assessment: A Literature Survey (arXiv:2009.01103)](https://arxiv.org/abs/2009.01103), ACM Computing Surveys 2022 — FIQA 개괄 및 ERC/EDC 곡선의 정의
 - Josef Kittler, Mohamad Hatef, Robert P. W. Duin, Jiri Matas, [On Combining Classifiers](https://ieeexplore.ieee.org/document/667881), IEEE TPAMI 20(3), 1998 — 「Track에 어떤 person_id를 붙일 것인가」의 결합 규칙(sum·product·max·min·median·majority vote)과, product 대비 sum rule이 추정 오차에 더 견고하다는 민감도 분석
-- 같은 시리즈: <a href="#" data-series-post="2026-09-10-cctv-probe-evaluation.md">CCTV 영상 분석, 문제는 알고리즘일까 영상 품질일까</a> — 「정렬된 도구는 감이 아니라 측정으로 고른다」의 세 단계(오라클 ERC 상한, 인물 단위 부트스트랩 AUROC, ERC 기반 임계값 결정)를 5\~6절에서 자세히 다룹니다
+- 같은 시리즈: [CCTV 영상 분석, 문제는 알고리즘일까 영상 품질일까](/post/2026-09-10-cctv-probe-evaluation) — 「정렬된 도구는 감이 아니라 측정으로 고른다」의 세 단계(오라클 ERC 상한, 인물 단위 부트스트랩 AUROC, ERC 기반 임계값 결정)를 5\~6절에서 자세히 다룹니다

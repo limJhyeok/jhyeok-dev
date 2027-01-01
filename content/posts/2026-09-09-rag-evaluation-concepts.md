@@ -10,7 +10,7 @@ series_repo: https://github.com/limJhyeok/evalrag
 ---
 
 > 이 글은 RAG 평가의 **개념과 지표 지도(map)** 를 정리한 글입니다.
-> 실제로 소량 데이터셋을 만들어 평가를 돌려 본 실습 기록은 <a href="#" onclick="showPostDetail('2026-09-09-rag-evaluation.md');return false;">내가 만든 RAG는 잘 작동할까?</a> 글에서 다룹니다.
+> 실제로 소량 데이터셋을 만들어 평가를 돌려 본 실습 기록은 [내가 만든 RAG는 잘 작동할까?](/post/2026-09-09-rag-evaluation) 글에서 다룹니다.
 
 ## 1. 평가의 이유와 목적
 
@@ -56,7 +56,7 @@ AI 시스템은 데이터 품질 저하, 모델 드리프트, 외부 환경 변�
 
 ## 2. 내부 평가 — 구성요소별 (Internal Evaluation)
 
-Vector RAG 파이프라인의 각 단계(Chunking → Embedding → Vector DB → Retriever → Generator)가 무엇을 하는지는 <a href="#" onclick="showPostDetail('2026-09-09-rag-evaluation.md');return false;">실습 편의 "RAG 시스템 구성 요소"</a> 절에 정리해 두었습니다. 여기서는 **각 구성요소를 어떤 관점에서 평가할 것인가**에 집중합니다.
+Vector RAG 파이프라인의 각 단계(Chunking → Embedding → Vector DB → Retriever → Generator)가 무엇을 하는지는 [실습 편의 "RAG 시스템 구성 요소"](/post/2026-09-09-rag-evaluation) 절에 정리해 두었습니다. 여기서는 **각 구성요소를 어떤 관점에서 평가할 것인가**에 집중합니다.
 
 ### 검색(Retrieval) 컴포넌트
 

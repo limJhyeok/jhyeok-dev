@@ -36,7 +36,7 @@ tags: ["회고", "해커톤", "SK하이닉스", "AI 역량평가", "Codex", "Cla
     <strong>🔗 fdekit: FDE 업무 흐름 Agent Skill 모음</strong><br/>
     문제 발견 → 요구사항 합의 → 구현 → 인수인계 → 설명 리허설까지, Codex·Claude Code용 Skill을 GitHub에서 확인할 수 있습니다<br/>
   </div>
-</a>`
+</a>
 
 ## 대회 소개
 
