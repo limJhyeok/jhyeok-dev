@@ -513,6 +513,47 @@ function buildSeriesToc(meta, currentId) {
     </nav>`;
 }
 
+// 본문 제목(h2·h3)에 앵커 id 를 붙인다. 제목이 겹치거나 본문에 이미 있는 앵커(#appendix 등)와
+// 같으면 -1, -2 를 덧붙인다. KaTeX 가 돌면 textContent 에 수식이 두 번 들어가므로 그 전에 부른다.
+function assignHeadingIds(contentEl) {
+  const headings = [...contentEl.querySelectorAll('.post-body :is(h2, h3)')];
+  headings.forEach(heading => {
+    if (heading.id) return;
+    const base = heading.textContent.trim().toLowerCase()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+      .replace(/\s+/g, '-') || 'section';
+    let id = base;
+    for (let n = 1; document.getElementById(id); n++) id = `${base}-${n}`;
+    heading.id = id;
+  });
+  return headings;
+}
+
+// 본문 옆 목차. 링크는 평범한 인-페이지 앵커라 라우터를 거치지 않는다.
+// 좁은 화면에서는 CSS 가 숨긴다. 수식이 든 제목을 그대로 옮기려고 KaTeX 렌더링 뒤에 부른다.
+function renderPostToc(headings) {
+  const tocEl = document.getElementById('post-toc');
+  tocEl.replaceChildren();
+  if (headings.length < 2) return;
+
+  const list = document.createElement('ul');
+  headings.forEach(heading => {
+    const label = heading.cloneNode(true);
+    label.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
+    label.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+
+    const link = document.createElement('a');
+    link.href = `#${encodeURIComponent(heading.id)}`;
+    link.append(...label.childNodes);
+
+    const item = document.createElement('li');
+    item.className = `post-toc-${heading.tagName.toLowerCase()}`;
+    item.append(link);
+    list.append(item);
+  });
+  tocEl.append(list);
+}
+
 async function showPostDetail(postId) {
   try {
     // Markdown 원문 가져오기
@@ -550,10 +591,11 @@ async function showPostDetail(postId) {
 
       ${buildSeriesToc(meta, postId)}
 
-      <div>
+      <div class="post-body">
         ${html}
       </div>
     `;
+    const headings = assignHeadingIds(contentEl);
     contentEl.querySelectorAll('.demo-block').forEach(block => {
       block.querySelectorAll('.demo-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -582,6 +624,7 @@ async function showPostDetail(postId) {
       ],
       ignoredClasses: ['literal-dollar'],
     });
+    renderPostToc(headings);
 
     document.title = `${meta.title} - LimJhyeok`;
     document.querySelector('.posts-section').classList.add('hidden');
